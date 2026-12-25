@@ -679,6 +679,9 @@ footer{
 #acesso p, .ajuda{line-height:1.6;color:#526478}
 #acesso label{display:block;margin:16px 0}
 #acesso button{width:100%;background:var(--verde)}
+#acesso .opcaoSenha{display:flex;align-items:center;gap:9px;margin:8px 0;min-height:32px;cursor:pointer}
+#acesso .opcaoSenha input{width:18px;height:18px;min-height:0;flex:none;margin:0;padding:0;accent-color:var(--verde)}
+#acesso .avisoSenha{display:block;color:#526478;font-size:13px;line-height:1.45;margin-bottom:16px}
 #acesso summary{cursor:pointer;color:var(--azul);font-weight:600}
 #conta:not(:empty){display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0}
 #conta b{margin-right:auto} #conta button{min-height:34px;padding:7px 14px}
@@ -740,7 +743,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 1.16.1 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 1.16.2 · Acessos · Supabase
 </footer>
 
 </div>
@@ -2764,7 +2767,7 @@ function faixaMR(v){
  return !Number.isFinite(v)?"Revisar":v>80?"Crítico":v>=70?"Atenção":"Normal"
 }
 function desgastePorGrupo(lista,teste=false,catalogo=null){
- const novo=nome=>({nome,n:0,soma:0,max:null,total:0,at:0,cr:0,pico:"Revisar",estados:new Set()});
+ const novo=nome=>({nome,n:0,soma:0,max:null,total:0,ok:0,at:0,cr:0,pico:"Revisar",estados:new Set()});
  const frotas=new Map(),pecas=new Map(),geral=novo("Geral");
  function grupo(map,chave){
   if(!map.has(chave))map.set(chave,novo(chave));
@@ -2781,6 +2784,7 @@ function desgastePorGrupo(lista,teste=false,catalogo=null){
      g.total++;
      const valido=m[l+"_estado"]!=="Fora da curva"&&Number.isFinite(v)&&v>=0&&v<=100;
      const estado=m[l+"_estado"];
+     if(valido&&estado==="Normal")g.ok++;
      if(valido||teste){
       if(estado==="Atenção")g.at++;
       if(estado==="Crítico")g.cr++
@@ -2836,8 +2840,8 @@ function graficosDesgaste(lista,teste,catalogo=null){
   let s=caixa(0,0,612,altura,"white",14)+caixa(22,23,6,25,cor,3)+texto(40,43,titulo,23,verde,700);
   s+=texto(22,72,maquina?"Ambos os lados • MÁX. é a referência fixa de 80%":"Média dos dois lados • MÁX. é a referência fixa de 80%",15,cinza);
   s+=caixa(16,88,580,32,"#edf3f5",5);
-  const x=maquina?94:172,w=348-x;
-  s+=texto(24,109,maquina?"FROTA":"COMPONENTE",12,cinza,700)+texto(x,109,"0%",12,cinza,700)+texto(x+w/2,109,"50%",12,cinza,700,"middle")+texto(x+w,109,"100%",12,cinza,700,"end")+texto(410,109,"MÉDIA",12,cinza,700,"end")+texto(472,109,"MÁX.",12,cinza,700,"end")+texto(512,109,"ATEN.",12,"#815000",700,"middle")+texto(568,109,"CRÍT.",12,"#b41029",700,"middle");
+  const x=maquina?94:172,w=316-x;
+  s+=texto(24,109,maquina?"FROTA":"COMPONENTE",12,cinza,700)+texto(x,109,"0%",12,cinza,700)+texto(x+w/2,109,"50%",12,cinza,700,"middle")+texto(x+w,109,"100%",12,cinza,700,"end")+texto(378,109,"MÉDIA",12,cinza,700,"end")+texto(430,109,"MÁX.",12,cinza,700,"end")+texto(463,109,"OK",12,"#096641",700,"middle")+texto(514,109,"ATEN.",12,"#815000",700,"middle")+texto(568,109,"CRÍT.",12,"#b41029",700,"middle");
   if(!rows.length)s+=texto(306,175,"Sem medições para exibir",17,cinza,500,"middle");
   rows.forEach((v,i)=>{
    const y=144+i*34,valor=media(v);
@@ -2845,29 +2849,29 @@ function graficosDesgaste(lista,teste,catalogo=null){
    s+=texto(24,y,v.nome.length>20?v.nome.slice(0,18)+"…":v.nome,15,verde,600);
    if(!v.total){
     s+=caixa(x,y-11,w,11,"#edf2f5",5)+caixa(x+w*.8-1,y-15,2,19,"#99aab5",1);
-    s+=texto(410,y,"—",15,cinza,600,"end")+texto(472,y,maxReferencia+"%",15,cinza,700,"end");
-    for(const cx of [512,568])s+=caixa(cx-21,y-16,42,23,"#f1f5f8",6)+texto(cx,y+1,"—",15,cinza,600,"middle");
+    s+=texto(378,y,"—",15,cinza,600,"end")+texto(430,y,maxReferencia+"%",15,cinza,700,"end");
+    for(const cx of [463,514,568])s+=caixa(cx-21,y-16,42,23,"#f1f5f8",6)+texto(cx,y+1,"—",15,cinza,600,"middle");
     s+="</g>";return
    }
-   for(const [cx,n,bg,fg] of [[512,v.at,"#ffcf29","#4d3300"],[568,v.cr,"#cf1c34","white"]]){
-    s+=caixa(cx-21,y-16,42,23,n?bg:"#eef2f5",6)+texto(cx,y+1,n,15,n?fg:cinza,700,"middle")
+   for(const [cx,n,bg,fg] of [[463,v.ok,"#087747","white"],[514,v.at,"#ffcf29","#4d3300"],[568,v.cr,"#cf1c34","white"]]){
+    s+=caixa(cx-21,y-16,42,23,n?bg:"#eef2f5",6)+texto(cx,y+1,n,n>=10000?10:n>=1000?12:15,n?fg:cinza,700,"middle")
    }
    if(valor!=null){
     const bar=mediaCor(v);
     s+=caixa(x,y-11,w,11,"#e9eff2",5)+caixa(x,y-11,w*valor/100,11,bar[0],5);
     s+=caixa(x+w*maxReferencia/100-1.5,y-16,3,21,"white",1)+caixa(x+w*maxReferencia/100-1,y-15,2,19,"#364d62",1);
-    s+=texto(410,y,fmt(valor),15,bar[1],700,"end")
+    s+=texto(378,y,fmt(valor),15,bar[1],700,"end")
    }else s+=texto(x,y,"Sem percentual",15,cinza);
-   s+=texto(472,y,maxReferencia+"%",15,cinza,700,"end");
+   s+=texto(430,y,maxReferencia+"%",15,cinza,700,"end");
    s+='</g>'
   });
   if((f.length-rows.length)>=4){
    let y=140+rows.length*34;
-   s+=caixa(18,y,576,116,"#eef5f3",10)+texto(36,y+30,"Como ler os gráficos",17,verde,700)+texto(36,y+56,"A barra mostra a média. O traço marca a referência de 80%.",15,verde)+texto(36,y+80,"ATEN. e CRÍT. mostram alertas individuais salvos.",15,verde)+texto(36,y+103,"A média considera apenas percentuais válidos.",15,verde)
+   s+=caixa(18,y,576,116,"#eef5f3",10)+texto(36,y+30,"Como ler os gráficos",17,verde,700)+texto(36,y+56,"A barra mostra a média. O traço marca a referência de 80%.",15,verde)+texto(36,y+80,"OK, ATEN. e CRÍT. contam as leituras de cada lado.",15,verde)+texto(36,y+103,"A média considera apenas percentuais válidos.",15,verde)
   }
   return svg(612,altura,titulo,s)
  }
- return '<div class="graficosMR">'+svg(1240,194,"Resumo do desgaste",topo)+'<div>'+painel(f,true)+painel(p,false)+'</div><small>Escala de 0 a 100%. A barra mostra a média e o traço indica a referência fixa de 80% (MÁX.). Cada lado com percentual válido tem o mesmo peso. '+(teste?'Simulação. ATEN. e CRÍT. incluem os alertas fictícios sem percentual.':'ATEN. e CRÍT. contam leituras classificadas. A cor da média é uma referência visual e não altera os limites técnicos de cada peça.')+'</small></div>'
+ return '<div class="graficosMR">'+svg(1240,194,"Resumo do desgaste",topo)+'<div>'+painel(f,true)+painel(p,false)+'</div><small>Escala de 0 a 100%. A barra mostra a média e o traço indica a referência fixa de 80% (MÁX.). OK conta as medições normais com percentual válido, uma por lado. '+(teste?'Simulação. ATEN. e CRÍT. incluem os alertas fictícios sem percentual.':'ATEN. e CRÍT. contam leituras classificadas. A cor da média é uma referência visual e não altera os limites técnicos de cada peça.')+'</small></div>'
 }
 
 function painelResumoMR(lista,servicos,teste=false){
@@ -3349,23 +3353,38 @@ function login(mensagem=""){
  $("conteudo").innerHTML=`<form id="acesso" class="painel">
  <small style="color:#497865;font-weight:700;letter-spacing:1.5px">RUBI-SA · MATERIAL RODANTE</small>
  <h2>Acesso à frota</h2><p>Entre com seu usuário e senha da usina.</p>
- <label>Usuário<input id="email" autocapitalize="none" spellcheck="false" type="text" autocomplete="username" required></label>
- <label>Senha<input id="senha" type="password" autocomplete="current-password" required></label>
+ <label>Usuário<input id="email" name="username" autocapitalize="none" spellcheck="false" type="text" autocomplete="username" required></label>
+ <label>Senha<input id="senha" name="password" type="password" autocomplete="current-password" required></label>
+ <label class="opcaoSenha"><input id="mostrarSenha" type="checkbox" aria-controls="senha">Visualizar senha</label>
+ <label class="opcaoSenha"><input id="salvarSenha" type="checkbox" aria-describedby="dicaSenha">Salvar senha neste navegador</label>
+ <small class="avisoSenha" id="dicaSenha">Use apenas em dispositivo pessoal. Confirme no gerenciador de senhas do navegador quando solicitado.</small>
  <div id="falha" role="alert">${escapar(mensagem)}</div>
  <button>Entrar</button></form>`;
+ $("mostrarSenha").onchange=e=>{$("senha").type=e.target.checked?"text":"password"};
+ const podeSalvar=!!(window.isSecureContext && window.PasswordCredential && navigator.credentials?.store);
+ if(!podeSalvar)$("dicaSenha").textContent="Use apenas em dispositivo pessoal. Para salvar, confirme no navegador ou use o menu do gerenciador de senhas.";
  $("acesso").onsubmit=async e=>{
   e.preventDefault(); if(ocupado)return;
   ocupado=true; $("falha").textContent="Verificando acesso…";
   try{
-   const entrada=$("email").value.trim().toLowerCase();
+   const usuarioLogin=$("email").value.trim(),entrada=usuarioLogin.toLowerCase();
+   const salvar=$("salvarSenha").checked;
+   $("mostrarSenha").checked=false;
+   $("senha").type="password";
    const password=$("senha").value;
-   $("senha").value="";
+   if(!salvar)$("senha").value="";
    sessao=entrada.includes("@")?await auth("password",{email:entrada,password}):await enviar("/functions/v1/acesso-rodante",{method:"POST",headers:{apikey:chave,"Content-Type":"application/json"},body:JSON.stringify({usuario:entrada,password})});
    if(!sessao?.access_token||!sessao?.user?.id)throw Error("Não foi possível iniciar a sessão.");
    sessao.expires_at??=Math.floor(Date.now()/1000)+(sessao.expires_in||3600);
    await sincronizar();
    try{if(eu.usuario)localStorage.removeItem(pasta+".apelido."+eu.usuario.toLowerCase())}catch{}
    ocupado=false; inicio();
+   if(salvar && podeSalvar){
+    try{
+     const credencial=new PasswordCredential({id:usuarioLogin,password});
+     navigator.credentials.store(credencial).catch(()=>{});
+    }catch{}
+   }
   }catch(err){login(err.message)}finally{ocupado=false}
  }
 }
