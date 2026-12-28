@@ -733,11 +733,9 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 #lateral button span{font-size:19px;min-width:20px;text-align:center}
 #lateral .picked,#lateral button:hover{background:#384493;color:white}
 #lateral button:disabled{color:#99a7c2;background:transparent}
-#lateral .pvbrand{font-size:21px;letter-spacing:1px;margin-bottom:16px}
+#lateral .pvbrand{font-size:19px;letter-spacing:0;margin-bottom:6px}
 #lateral input{background:#242f45;border-color:#49546a;color:white;margin:12px 0}
 #lateral input::placeholder{color:#adc1dd}
-.pvbox{border:1px solid #455066;border-radius:10px;padding:11px 14px;font-size:10px;color:#a8b7d0;margin-bottom:8px;letter-spacing:1px}
-.pvbox b{display:block;color:white;font-size:14px;letter-spacing:0;margin-top:4px}
 .pvuser.fold .marca{padding-left:32px}
 }
 .pv{max-width:1250px;margin:24px auto;line-height:1.4}
@@ -773,6 +771,8 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 @media(max-width:600px){.pvtiles{grid-template-columns:1fr}.pvmetrics{grid-template-columns:1fr 1fr}.pvrow>span{min-width:100%}.pvrow button{width:95px}.pvtitle button{width:auto}.pvtiles button{min-height:120px}}
 @media print{.pv{margin:0}.pvuser header{display:none}.pv table{min-width:0;width:100%}.pv td,.pv th{font-size:10px;min-width:0;white-space:normal}.pvmetrics{display:flex}.pvmetrics div{flex:1;padding:7px}.pvmetrics strong{font-size:17px}.pv .painel,.pv .tabela{overflow:visible;break-inside:auto}.pv tr{break-inside:avoid}}
 
+#menu button[aria-current="page"]{background:#123e76;box-shadow:inset 0 -3px #8ebcff}
+
 </style></head>
 
 <body>
@@ -795,7 +795,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 2.0.0 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 2.0.1 · Acessos · Supabase
 </footer>
 
 </div>
@@ -3946,20 +3946,25 @@ btn=(name,cmd,cls='')=>`<button type="button" class="${cls}" onclick="PV.${cmd}"
 goBtn=(n,p)=>btn(n,`go('${p}')`),
 cards=(pairs)=>'<div class="pvmetrics">'+pairs.map(([n,v],i)=>`<div style="--accent:${['#273552','#12825d','#2864cf','#bc244b','#7040b9'][i]}"><strong>${E(v)}</strong>${n}</div>`).join('')+'</div>',
 action=x=>x.s==="NÃO",all=()=>rows.filter(x=>x.estado==="Finalizada"),count=x=>x.itens.filter(action).length;
+matchMedia("(max-width:979px)").addEventListener("change",e=>{if(eu)document.body.classList.toggle("fold",e.matches)});
 function sidebar(){
- nav.innerHTML=`<button class="pvbrand" onclick="document.body.classList.toggle('fold')" aria-label="Alternar menu">☰ <b>RUBI-SA</b></button><div class="pvbox">APLICAÇÃO<b>Gestão de Frota</b></div><div class="pvbox">EMPRESA<b>${E(unit)}</b></div><input type="search" aria-label="Pesquisar módulos" placeholder="Pesquisar módulos" oninput="PV.find(this.value)">
- ${[['painel','▦','Painel de preventivas'],['agenda','◷','Programação'],['rel','▤','Relatórios'],['of','⚙','Oficina'],['ofrel','▤','Relatório de oficina'],['os','☷','Ordens de serviço'],['stats','▥','Indicadores'],...(admin()?[['config','⚙','Códigos de defeito']]:[]),['mr','◉','Material Rodante'],['ibm','◇','IBM · Inspeções básicas de motores']].map(([p,i,n])=>`<button data-p="${p}" ${p==='ibm'?'disabled title="Em breve"':''} onclick="PV.go('${p}')"><span>${i}</span>${n}${p==='ibm'?' · Em breve':''}</button>`).join('')}`;
+ nav.innerHTML=`<button class="pvbrand" onclick="document.body.classList.toggle('fold')" aria-label="Alternar menu">☰ <b>Gestão de Frota</b></button><input type="search" aria-label="Pesquisar módulos" placeholder="Pesquisar módulos" oninput="PV.find(this.value)">
+ ${[['preventiva','▦','Auditoria Pós-Preventiva'],['mr','◉','Material Rodante'],['ibm','◇','IBM · Inspeções básicas de motores']].map(([p,i,n])=>`<button data-p="${p}" ${p==='ibm'?'disabled title="Em breve"':''} onclick="PV.go('${p}')"><span>${i}</span>${n}${p==='ibm'?' · Em breve':''}</button>`).join('')}`;
  document.body.classList.add('pvuser');if(innerWidth<980)document.body.classList.add('fold');
 }
 function find(q){nav.querySelectorAll('[data-p]').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q.toLowerCase()))}
 function reset(){seq++;page='';rows=[];cfg=cur=null;loaded=false;filter={};document.body.classList.remove('pvuser','fold');nav.innerHTML='';root.classList.remove('pv')}
 function setup(n){unit=n;if(!nav.innerHTML)sidebar()}
 function mark(p){
- page=p;root.classList.toggle('pv',p!=='mr');nav.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('picked',b.dataset.p===p));if(innerWidth<980)document.body.classList.add('fold');
- if(p!=='mr')$("menu").innerHTML='';
+ page=p;root.classList.toggle('pv',p!=='mr');nav.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('picked',b.dataset.p===(p==='mr'?'mr':'preventiva')));if(innerWidth<980)document.body.classList.add('fold');
+ if(p!=='mr'){
+ const links=[['painel','Painel de preventivas'],['agenda','Programação'],['rel','Relatórios'],...(inspeciona()?[['of','Oficina']]:[]),['ofrel','Relatório de oficina'],['os','Ordens de serviço'],['stats','Indicadores'],...(admin()?[['config','Códigos de defeito']]:[])];
+ $("menu").innerHTML=links.map(([key,label])=>`<button data-p="${key}" ${p===key?'aria-current="page"':''} onclick="PV.go('${key}')">${label}</button>`).join('');
+ }
 }
 async function go(p='painel',refresh=false){
  if(!eu||!podeSair())return;
+ if(p==='preventiva')p='painel';
  const token=++seq;cur=null;filter={};mark(p);
  if(p==='mr')return inicio();
  if(!loaded||refresh||navigator.onLine&&['rel','os','stats','ofrel','agenda'].includes(p)){
@@ -3980,7 +3985,7 @@ function render(){
  if(page==='config'&&admin())return config();
  const icons=['M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0','M2 17V5h12v12H8m6-9h4l4 5v4h-2m-4 0h-2M8 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0','M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m3 0h1M7 17h2','M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5','M21 6a6 6 0 0 1-8 8l-7 7-3-3 7-7a6 6 0 0 1 8-8l-4 4 3 3z','M3 3v18h18M8 17v-5m5 5V6m5 11V9'];
  const tile=(n,sub,cmd,i)=>`<button style="--tone:${['#2563eb','#16865c','#cc8400','#087996','#475569','#be2851'][i]}" onclick="PV.${cmd}"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="vertical-align:middle"><path d="${icons[i]}"/></svg></span>${n}<small>${sub}</small></button>`;
- root.innerHTML=`<div class="pvtitle"><h2>${office?'Nova auditoria avulsa':'Painel de preventivas'}</h2>${office?goBtn('Voltar','painel'):goBtn('Ver indicadores','stats')}</div>
+ root.innerHTML=`<div class="pvtitle"><h2>${office?'Nova auditoria avulsa':'Painel de preventivas'}</h2>${office?goBtn('Voltar','painel'):''}</div>
  ${write?`<h3>${office?'Oficina · avaliação sem agendamento':'Realizar nova avaliação'}</h3><div class="pvtiles">${[C,T].map((t,i)=>tile(t,'Checklist de '+base(t).length+' itens',`start('${t}')`,i)).join('')}</div>`:''}
  ${!office?`<h3>Gestão e controle</h3><div class="pvtiles">${tile('Programação',rows.filter(x=>x.estado==='Agendada').length+' avaliações agendadas',"go('agenda')",2)}${tile('Relatórios de preventivas','Auditorias programadas e resultados',"go('rel')",3)}</div><h3>Oficina</h3><div class="pvtiles">${write?tile('Preventiva Mec. Oficina','Avaliação avulsa com rascunho local',"go('of')",4):''}${tile('Relatório de oficina','Defeitos e avaliações avulsas',"go('ofrel')",5)}</div>`:'<p>Sem internet, mantenha a tela aberta. Retome o rascunho neste navegador e finalize quando a conexão voltar.</p>'}
  ${write&&drafts().length?'<h3>Rascunhos neste dispositivo</h3>'+drafts().map(x=>btn(E(x.tipo+' · '+(x.frota||'Sem frota')+' · '+dataBR(x.dia)),`resume('${x.id}')`)+btn('Descartar',`discard('${x.id}')`,'alt')).join(' '):''}`
@@ -4064,7 +4069,7 @@ function answer(j,s){
 
 function reports(){
  const os=page==='os'||page==='stats',sel=(k,n,a)=>`<label>${n}<select name="${k}"><option value="">Todos</option>${options(a,filter[k])}</select></label>`;
- root.innerHTML=`<div class="pvtitle"><h2>${({rel:'Relatórios de preventiva',ofrel:'Relatório de oficina',os:'Ordens de serviço',stats:'Indicadores de manutenção'})[page]}</h2><div class="nao-imprimir">${goBtn('Estatísticas','stats')} ${goBtn('Programação','agenda')} ${goBtn('Ordens de serviço','os')} <button onclick="window.print()">Imprimir / PDF</button></div></div>
+ root.innerHTML=`<div class="pvtitle"><h2>${({rel:'Relatórios de preventiva',ofrel:'Relatório de oficina',os:'Ordens de serviço',stats:'Indicadores de manutenção'})[page]}</h2><div class="nao-imprimir"><button onclick="window.print()">Imprimir / PDF</button></div></div>
  <form class="pvfields painel nao-imprimir" id="pvfilter"><label>Data inicial<input name="a" type="date" value="${E(filter.a)}"></label><label>Data final<input name="b" type="date" value="${E(filter.b)}"></label><label>Frota<input name="f" value="${E(filter.f)}"></label>${sel('t','Equipamento',[C,T])}
  ${os?sel('item','Item',[...new Set([...base(C),...base(T)].map(i=>i.n))])+sel('esp','Especialidade',spec)+sel('crit','Criticidade',crit)+sel('status','Situação',['Pendentes','Resolvidos']):''}<button>Filtrar</button>${goBtn('Limpar',page)}</form><div id="pvresults"></div>`;
  $('pvfilter').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(f.a&&f.b&&f.a>f.b)return alert('Confira o período.');filter=f;results()};results()
