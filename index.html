@@ -907,7 +907,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.1.0 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 3.1.1 · Acessos · Supabase
 </footer>
 
 </div>
@@ -2085,7 +2085,7 @@ function novaInspecao(id=null){
                     <div id="progressoInterno"></div>
                 </div>
 
-                <div class="aviso">Prévia de desgaste com referência válida · OK abaixo de 70% · Atenção de 70% a 80% · Crítico acima de 80%. Sem cor quando não há percentual.</div><div class="form-linha cabecalho-medicao">
+                <div class="aviso">Prévia de desgaste com referência válida · OK abaixo de 70% · Atenção de 70% a 80% · Crítico acima de 80%. Fora da faixa em mm, confira o aviso amarelo. Sem referência, o campo fica neutro.</div><div class="form-linha cabecalho-medicao">
 
                     <b>Componente</b>
                     <b>Método</b>
@@ -2455,6 +2455,8 @@ async function salvarInspecao(rascunho,id){
         return;
     }
 
+    const avisos=atualizarMR();
+    if(!rascunho&&avisos.length&&!confirm("Atenção! Medições fora dos parâmetros.\n"+avisos.join("\n")+"\nConfira a unidade, a peça e o método. Deseja manter os valores e finalizar?"))return;
     const original=registros.find(
         r=>r.id===id && r.rascunho && r.dono===eu.id
     );
@@ -3837,33 +3839,74 @@ function opcoesMR(){
  return suportaITM(equipamentos[$("frota").value.trim()])&&$("condicao0").value==="ITM"
 }
 function atualizarMR(){
- const ok=opcoesMR(),eq=equipamentos[$("frota").value.trim()];
- const resumo=resumoFicha(eq);
- $("avisoRef").textContent=(resumo?resumo+" · ":"")+(ok?"Confira as referências ITM dos dois lados. Roda motriz e rolete antigo 203 mm manual ficam somente em mm. Se a peça mudou, revise a seleção.":suportaITM(eq)?"Medições em mm. Se a corrente for ITM, informe a marca para consultar as curvas.":eq?"Medições em mm. Sem curva validada para "+eq.modelo+".":"Informe a frota para consultar as referências.");
+ const eq=equipamentos[$("frota").value.trim()],marca=$("condicao0").value;
+ const ok=opcoesMR(),possivel=suportaITM(eq)&&!marca;
+ const resumo=resumoFicha(eq),pendentes=[];
+ $("avisoRef").textContent=(resumo?resumo+" · ":"")+(ok?"Confira as referências ITM dos dois lados. Se a peça mudou, revise a seleção.":possivel?"Confirme a marca da corrente. Os avisos de faixa ITM são provisórios até a confirmação.":eq?"Sem curva validada para "+eq.modelo+(marca?" · "+marca:"")+". Registre os milímetros.":"Informe a frota para verificar os parâmetros.");
+ $("marcaRapida").hidden=!suportaITM(eq);
+ $("marcaRapida").value=marca;
  componentes.forEach((nome,i)=>{
  const campo=$("ref"+i),metodo=document.querySelector('input[name="metodo'+i+'"]:checked')?.value;
- const lista=ok?curvasDaPeca(i,metodo):[];
+ const candidatos=curvasDaPeca(i,metodo);
+ const lista=ok?candidatos:[];
  const chave=JSON.stringify([eq?.id,ok,metodo]);
  if(campo.dataset.k!==chave){
  campo.dataset.k=chave;
  campo.replaceChildren(new Option("Sem referência",""),...lista.map(x=>new Option(x.variante,x.variante)));
- campo.value=ok?padraoMR(eq,i,metodo):""
+ campo.value=ok?(padraoMR(eq,i,metodo)||(lista.length===1?lista[0].variante:"")):""
  }
  campo.hidden=!lista.length;
  const c=lista.find(x=>x.variante===campo.value);
+ const curvas=c?[c]:possivel||ok?candidatos:[];
+ const pontos=curvas.flatMap(x=>Object.values(x.curva)),min=Math.min(...pontos),max=Math.max(...pontos);
+ const faixa=numero(min)+" a "+numero(max)+" mm";
  for(const l of ["esquerdo","direito"]){
- const v=decimal($(l+i).value);
- const out=c?interpolar(c.curva,v):"";
+ const input=$(l+i),texto=input.value.trim(),v=decimal(texto),aviso=$("prev"+l+i);
+ let msg="",cor="",tom="#475569",fora="";
+ if(texto){
+ const n=Number(texto.replace(",","."));
+ if(!/^-?\d+([,.]\d{1,2})?$/.test(texto)||!Number.isFinite(n)){
+ msg="Confira o valor em mm. Use até duas casas decimais.";cor="#fff1ba";tom="#854400"
+ }else if(pontos.length&&(n<min||n>max)){
+ const direcao=n<min?"abaixo do mínimo":"acima do máximo";
+ const referencia=possivel?"Se a corrente for ITM, ":!c?"Nas variantes disponíveis, ":"";
+ msg="Atenção! "+referencia+(referencia?"valor":"Valor")+" fora dos parâmetros, "+direcao+". "+faixa+".";
+ fora=nome+" ("+l+") · "+numero(n)+" mm · "+direcao+" · "+(possivel?"se ITM, ":"")+faixa;
+ pendentes.push(fora);cor="#fff1ba";tom="#854400";
+ }else if(v===null){msg="Atenção! Informe milímetros positivos.";cor="#fff1ba";tom="#854400"}
+ else if(!eq)msg="Informe a frota.";
+ else if(!metodo)msg="Selecione o método.";
+ else if(!suportaITM(eq)||marca&&!ok)msg="Sem curva para esta configuração.";
+ else if(!candidatos.length)msg="Sem curva validada para este método.";
+ else if(possivel)msg="Confirme a marca da corrente.";
+ else if(!c)msg="Selecione a referência de "+nome+".";
+ else{
+ const out=interpolar(c.curva,v);
  const pct=out.endsWith('%')?Number(out.slice(0,-1).replace(',','.')):NaN;
- const status=faixaMR(pct),input=$(l+i);
- input.style.backgroundColor=({'Normal':'#dcf6e5','Atenção':'#fff1ba','Crítico':'#ffe0e2'})[status]||'';
- input.setAttribute('aria-describedby','prev'+l+i);
- $("prev"+l+i).textContent=Number.isFinite(pct)?(status==='Normal'?'OK':status)+' · '+out:out
+ const status=faixaMR(pct);
+ cor=({'Normal':'#dcf6e5','Atenção':'#fff1ba','Crítico':'#ffe0e2'})[status]||'';
+ tom=({'Normal':'#14532d','Atenção':'#854400','Crítico':'#991b1b'})[status]||tom;
+ msg=Number.isFinite(pct)?(status==='Normal'?'OK':status)+' · '+out:'Revisar referência';
  }
- })
+ }
+ input.style.backgroundColor=cor;input.style.borderColor=cor?tom:"";
+ input.dataset.fora=fora;
+ input.setAttribute("aria-describedby",aviso.id);
+ aviso.style.color=tom;
+ if(aviso.textContent!==msg)aviso.textContent=msg;
+ }
+ });
+ const painel=$("alertasMR");
+ painel.hidden=!pendentes.length;
+ painel.textContent=pendentes.length?"Atenção! Confira as medições fora dos parâmetros.\n"+pendentes.join("\n"):"";
+ return pendentes
 }
 function montarMR(r){
  document.querySelector(".form-linha").insertAdjacentHTML("beforebegin",`<p id="avisoRef" class="aviso"></p><div class="linha entre"><button type="button" id="manual">Marcar Manual nos campos sem método</button><button type="button" id="rolos">Copiar referência do rolete 01 aos compatíveis</button></div>`);
+ const marca=$("condicao0").cloneNode(true);marca.id="marcaRapida";marca.setAttribute("aria-label","Marca da corrente nas medições");marca.options[0].textContent="Selecione a marca da corrente";
+ marca.style.maxWidth="320px";$("avisoRef").after(marca);
+ marca.oninput=()=>{$("condicao0").value=marca.value};
+ $("contador").insertAdjacentHTML("afterend",'<div hidden role="status" id="alertasMR" style="white-space:pre-line;padding:12px;color:#743c00;background:#fff1ba;border-radius:7px;margin:10px 0"></div>');
  componentes.forEach((n,i)=>{
  const linha=$("esquerdo"+i).closest(".form-linha");
  linha.querySelector("b").insertAdjacentHTML("afterend",`<select aria-label="Referência de ${n}" class="referencia" id="ref${i}"></select>`);
@@ -3872,7 +3915,7 @@ function montarMR(r){
  });
  atualizarMR();
  if(r)r.medicoes.forEach((m,i)=>{
- const campo=$("ref"+i);campo.value=[...campo.options].some(o=>o.value===m.referencia)?m.referencia:""
+ const campo=$("ref"+i);if(m.referencia)campo.value=[...campo.options].some(o=>o.value===m.referencia)?m.referencia:""
  });
  $("manual").onclick=()=>{componentes.forEach((n,i)=>{if(!document.querySelector('[name=metodo'+i+']:checked'))document.querySelector('[name=metodo'+i+']').checked=true});alterado=true;atualizarMR();atualizarContador()};
  $("rolos").onclick=()=>{
