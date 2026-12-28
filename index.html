@@ -804,7 +804,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 2.0.2 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 2.0.3 · Acessos · Supabase
 </footer>
 
 </div>
@@ -3967,7 +3967,7 @@ function setup(n){unit=n;if(!nav.innerHTML)sidebar()}
 function mark(p){
  page=p;root.classList.toggle('pv',p!=='mr');nav.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('picked',b.dataset.p===(p==='mr'?'mr':'preventiva')));if(innerWidth<980)document.body.classList.add('fold');
  if(p!=='mr'){
- const links=[['painel','Painel de preventivas'],['agenda','Programação'],['rel','Relatórios'],...(inspeciona()?[['of','Oficina']]:[]),['ofrel','Relatório de oficina'],['os','Ordens de serviço'],['stats','Indicadores'],...(admin()?[['config','Códigos de defeito']]:[])];
+ const links=[['painel','Painel de preventivas'],['agenda','Programação'],['rel','Relatórios'],...(inspeciona()?[['of','Oficina']]:[]),['os','Ordens de serviço'],['stats','Indicadores'],...(admin()?[['config','Códigos de defeito']]:[])];
  $("menu").innerHTML=links.map(([key,label])=>`<button data-p="${key}" ${p===key?'aria-current="page"':''} onclick="PV.go('${key}')">${label}</button>`).join('');
  }
 }
@@ -3976,7 +3976,7 @@ async function go(p='painel',refresh=false){
  if(p==='preventiva')p='painel';
  const token=++seq;cur=null;filter={};mark(p);
  if(p==='mr')return inicio();
- if(!loaded||refresh||navigator.onLine&&['rel','os','stats','ofrel','agenda'].includes(p)){
+ if(!loaded||refresh||navigator.onLine&&['rel','os','stats','agenda'].includes(p)){
  root.innerHTML='<div class="painel">Atualizando preventivas…</div>';
  try{
  const result=await todas('preventivas?select=*&usina_id=eq.'+eu.usina_id+'&order=dia.desc,id.asc');
@@ -3989,14 +3989,14 @@ async function go(p='painel',refresh=false){
 function offline(){mark('of');render()}
 function render(){
  const office=page==='of',write=inspeciona();
- if(['rel','ofrel','os','stats'].includes(page))return reports();
+ if(['rel','os','stats'].includes(page))return reports();
  if(page==='agenda')return agenda();
  if(page==='config'&&admin())return config();
  const icons=['M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0','M2 17V5h12v12H8m6-9h4l4 5v4h-2m-4 0h-2M8 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0','M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m3 0h1M7 17h2','M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5','M21 6a6 6 0 0 1-8 8l-7 7-3-3 7-7a6 6 0 0 1 8-8l-4 4 3 3z','M3 3v18h18M8 17v-5m5 5V6m5 11V9'];
  const tile=(n,sub,cmd,i)=>`<button style="--tone:${['#2563eb','#16865c','#cc8400','#087996','#475569','#be2851'][i]}" onclick="PV.${cmd}"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="vertical-align:middle"><path d="${icons[i]}"/></svg></span>${n}<small>${sub}</small></button>`;
  root.innerHTML=`<div class="pvtitle"><h2>${office?'Nova auditoria avulsa':'Painel de preventivas'}</h2>${office?goBtn('Voltar','painel'):''}</div>
  ${write?`<h3>${office?'Oficina · avaliação sem agendamento':'Realizar nova avaliação'}</h3><div class="pvtiles">${[C,T].map((t,i)=>tile(t,'Checklist de '+base(t).length+' itens',`start('${t}')`,i)).join('')}</div>`:''}
- ${!office?`<h3>Gestão e controle</h3><div class="pvtiles">${tile('Programação',rows.filter(x=>x.estado==='Agendada').length+' avaliações agendadas',"go('agenda')",2)}${tile('Relatórios de preventivas','Auditorias programadas e resultados',"go('rel')",3)}</div><h3>Oficina</h3><div class="pvtiles">${write?tile('Preventiva Mec. Oficina','Avaliação avulsa com rascunho local',"go('of')",4):''}${tile('Relatório de oficina','Defeitos e avaliações avulsas',"go('ofrel')",5)}</div>`:'<p>Sem internet, mantenha a tela aberta. Retome o rascunho neste navegador e finalize quando a conexão voltar.</p>'}
+ ${!office?`<h3>Gestão e controle</h3><div class="pvtiles">${tile('Programação',rows.filter(x=>x.estado==='Agendada').length+' avaliações agendadas',"go('agenda')",2)}${tile('Relatórios de preventivas','Auditorias programadas e avulsas da oficina',"go('rel')",3)}${write?tile('Preventiva Mec. Oficina','Avaliação avulsa com rascunho local',"go('of')",4):''}</div>`:'<p>Sem internet, mantenha a tela aberta. Retome o rascunho neste navegador e finalize quando a conexão voltar.</p>'}
  ${write&&drafts().length?'<h3>Rascunhos neste dispositivo</h3>'+drafts().map(x=>btn(E(x.tipo+' · '+(x.frota||'Sem frota')+' · '+dataBR(x.dia)),`resume('${x.id}')`)+btn('Descartar',`discard('${x.id}')`,'alt')).join(' '):''}`
 }
 
@@ -4061,7 +4061,7 @@ function form(){
  if(j>=0){$('pvitem'+j).scrollIntoView({block:'center'});$('pvitem'+j).querySelector('button').focus();return alert('Avalie todos os itens. Falta '+x.itens[j].n)}
  if(!x.tecnico.trim())return alert('Informe o nome do técnico.');
  if(!confirm('Confirmar auditoria da frota '+x.frota+' com '+count(x)+' pendência(s)?'))return;
- save({...x,frota:x.frota.toUpperCase(),tecnico:x.tecnico.trim(),estado:'Finalizada'},x.origem==='Oficina'?'ofrel':'rel')
+ save({...x,frota:x.frota.toUpperCase(),tecnico:x.tecnico.trim(),estado:'Finalizada'},'rel')
  }
 }
 function line(j){
@@ -4078,21 +4078,21 @@ function answer(j,s){
 }
 
 function reports(){
- const os=page==='os'||page==='stats',sel=(k,n,a)=>`<label>${n}<select name="${k}"><option value="">Todos</option>${options(a,filter[k])}</select></label>`;
- root.innerHTML=`<div class="pvtitle"><h2>${({rel:'Relatórios de preventiva',ofrel:'Relatório de oficina',os:'Ordens de serviço',stats:'Indicadores de manutenção'})[page]}</h2><div class="nao-imprimir"><button onclick="window.print()">Imprimir / PDF</button></div></div>
- <form class="pvfields painel nao-imprimir" id="pvfilter"><label>Data inicial<input name="a" type="date" value="${E(filter.a)}"></label><label>Data final<input name="b" type="date" value="${E(filter.b)}"></label><label>Frota<input name="f" value="${E(filter.f)}"></label>${sel('t','Equipamento',[C,T])}
+ const os=page==='os'||page==='stats',sel=(k,n,a)=>`<label>${n}<select name="${k}"><option value="">${k==='origem'?'Todas':'Todos'}</option>${options(a,filter[k])}</select></label>`;
+ root.innerHTML=`<div class="pvtitle"><h2>${({rel:'Relatórios de preventiva',os:'Ordens de serviço',stats:'Indicadores de manutenção'})[page]}</h2><div class="nao-imprimir"><button onclick="window.print()">Imprimir / PDF</button></div></div>
+ <form class="pvfields painel nao-imprimir" id="pvfilter"><label>Data inicial<input name="a" type="date" value="${E(filter.a)}"></label><label>Data final<input name="b" type="date" value="${E(filter.b)}"></label><label>Frota<input name="f" value="${E(filter.f)}"></label>${sel('t','Equipamento',[C,T])}${os?'':sel('origem','Origem',['Programada','Oficina'])}
  ${os?sel('item','Item',[...new Set([...base(C),...base(T)].map(i=>i.n))])+sel('esp','Oficina responsável',spec)+sel('crit','Criticidade',crit)+sel('status','Situação',['Pendentes','Resolvidos']):''}<button>Filtrar</button>${goBtn('Limpar',page)}</form><div id="pvresults"></div>`;
  $('pvfilter').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(f.a&&f.b&&f.a>f.b)return alert('Confira o período.');filter=f;results()};results()
 }
 function results(){
- const f=filter,os=page==='stats'||page==='os',xs=all().filter(x=>(os||x.origem===(page==='rel'?'Programada':'Oficina'))&&(!f.a||x.dia>=f.a)&&(!f.b||x.dia<=f.b)&&(!f.f||x.frota.includes(f.f.toUpperCase()))&&(!f.t||x.tipo===f.t));
+ const f=filter,os=page==='stats'||page==='os',xs=all().filter(x=>(!f.origem||x.origem===f.origem)&&(!f.a||x.dia>=f.a)&&(!f.b||x.dia<=f.b)&&(!f.f||x.frota.includes(f.f.toUpperCase()))&&(!f.t||x.tipo===f.t));
  const items=xs.flatMap(x=>x.itens.map((i,j)=>({x,i,j}))).filter(({i})=>['esp','crit'].every(k=>!f[k]||f[k]===i[k])&&(!f.item||f.item===i.n));
  const issues=items.filter(({i})=>i.s!=='OK'),closed=issues.filter(({i})=>!action(i)),open=issues.length-closed.length;
  const avg=closed.length?numero(closed.reduce((sum,{x,i})=>sum+(Date.parse(i.fim)-Date.parse(x.dia))/86400000,0)/closed.length)+' dias':'—';
  const metric=cards(os?[['Pendentes',open],['Tempo médio até ajuste',avg],['Resolvidos',closed.length],['Conformes',items.length-issues.length]]:[['Total de preventivas',xs.length],['Caminhões',xs.filter(x=>x.tipo===T).length],['Colhedoras',xs.filter(x=>x.tipo===C).length],['Não conformidades',issues.length],['Manutenções realizadas',closed.length]]);
  const detail=x=>btn('Ver',`view('${x.id}')`);
  const table=os?tabela(['Data','Frota','Item / Defeito','Oficina responsável','Criticidade','Situação','OS','Ação'],issues.filter(({i})=>!f.status||(f.status==='Pendentes')===action(i)).sort((a,b)=>Number(action(b.i))-Number(action(a.i))||crit.indexOf(b.i.crit)-crit.indexOf(a.i.crit)).map(({x,i,j})=>`<tr><td>${dataBR(x.dia)}</td><td>${E(x.frota)}</td><td>${E(i.n)}<br>${E(i.d)} · ${E(i.obs)}</td><td>${E(i.esp)}</td><td>${E(i.crit)}</td><td class="${action(i)?'pvred':'pvgreen'}">${action(i)?'Pendente':'Resolvido'}</td><td>${E(i.os||'—')}</td><td>${detail(x)} ${action(i)&&inspeciona()?btn('Tratar',`repair('${x.id}',${j})`):''}</td></tr>`)):
- tabela(['Registro','Data','Frota','Equipamento','Técnico','Problemas','Ações'],xs.map(x=>`<tr><td>#${x.id.slice(0,8)}</td><td>${dataBR(x.dia)}</td><td><b>${E(x.frota)}</b></td><td>${E(x.tipo)}</td><td>${E(x.tecnico)}</td><td class="${count(x)?'pvred':'pvgreen'}">${count(x)?count(x)+' pendentes':'Sem pendências'}</td><td>${detail(x)} ${inspeciona()?btn('Editar',`start('${x.tipo}','${x.id}')`,'alt'):''}</td></tr>`));
+ tabela(['Registro','Data','Frota','Equipamento','Origem','Técnico','Problemas','Ações'],xs.map(x=>`<tr><td>#${x.id.slice(0,8)}</td><td>${dataBR(x.dia)}</td><td><b>${E(x.frota)}</b></td><td>${E(x.tipo)}</td><td>${E(x.origem)}</td><td>${E(x.tecnico)}</td><td class="${count(x)?'pvred':'pvgreen'}">${count(x)?count(x)+' pendentes':'Sem pendências'}</td><td>${detail(x)} ${inspeciona()?btn('Editar',`start('${x.tipo}','${x.id}')`,'alt'):''}</td></tr>`));
  const totals=new Map();for(const {i} of issues)totals.set(i.g,1+(totals.get(i.g)||0));
  $('pvresults').innerHTML=`<p>${E(unit)} · ${E(Object.values(f).filter(Boolean).join(' · ')||'Todo o período')}</p>${metric}
  ${page==='stats'&&issues.length?'<div class="painel"><h3>Não conformidades por sistema</h3>'+[...totals].sort((a,b)=>b[1]-a[1]).map(([g,n])=>`<p>${E(g)} · <b>${n}</b><progress max="${issues.length}" value="${n}"></progress></p>`).join('')+'</div>':''}
