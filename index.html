@@ -823,10 +823,31 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 .ibMetrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.ibMetrics div{background:linear-gradient(125deg,#bf204d,#ef5577);border-radius:12px;padding:17px 5px;color:white;text-align:center;text-transform:uppercase;font-size:12px;font-weight:bold;box-shadow:0 4px 10px #19294a13}
 .ibMetrics div:nth-child(2){background:linear-gradient(125deg,#fab745,#ffd486);color:#523911}.ibMetrics div:nth-child(3){background:linear-gradient(125deg,#087765,#559624)}.ibMetrics div:nth-child(4){background:linear-gradient(125deg,#006960,#0ca96e)}.ibMetrics strong{display:block;font-size:32px}.ibMetrics small{color:inherit;text-transform:none;font-size:12px;font-weight:500}
 .ibTag{font-size:11px;display:inline-block;color:white;border-radius:6px;background:#64748b;padding:3px 7px;white-space:nowrap;font-weight:700}.ibTag.c0,.ibTag.c3{background:#c32242}.ibTag.c1,.ibTag.c4{background:#ffce32;color:#402e00}.ibTag.c2{background:#2060bf}.ibTag.c5,.ibTag.c6{background:#007858}
-.ib .tabela{overflow:auto}.ib table{min-width:850px}.ib table td,.ib table th{font-size:12px;padding:9px 6px;white-space:normal;overflow-wrap:anywhere;min-width:62px}.ib td:nth-child(3),.ib td:nth-child(4){min-width:130px}.ib td button{padding:5px 8px;font-size:12px;white-space:nowrap;min-height:32px}.ibCheck{padding:14px;border:1px solid #dde5ee;border-radius:8px;margin:7px 0}.ibCheck.ibBad{border-color:#d62c47;background:#fff7f8}.ibCheck label{margin:0;cursor:pointer}.ibCheck input[type=radio]{width:17px;height:17px;min-height:0;vertical-align:middle;margin:0 5px}.ibCheck fieldset:not([hidden]){margin-top:14px;border:none;padding:0;display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;min-width:0}.ibBar{position:sticky;bottom:0;background:white;border-top:2px solid #1f5db7;padding:12px;box-shadow:0 -6px 20px #17235212}.ibPics,.ibCard{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:16px 0}.ibPics label,.ibCard div,.ib label{min-width:0;overflow-wrap:anywhere}.ibPics label>div,.ibCard>div:not(:first-child){background:#f4f7fb;text-align:center;padding:10px;display:grid;place-items:center;min-height:150px}.ib img{display:block;width:100%;height:190px;object-fit:contain;cursor:zoom-in}.ib img.ibZoom{position:fixed;inset:0;background:#101b2aef;height:100%;z-index:150;cursor:zoom-out}.ibCard{grid-template-columns:2fr 1fr 1fr;border:1px solid #adc0d3;border-radius:9px;padding:14px;font-size:13px}.ibStamp{display:none}
+.ib .tabela{overflow:auto}.ib table{min-width:850px}.ib table td,.ib table th{font-size:12px;padding:9px 6px;white-space:normal;overflow-wrap:anywhere;min-width:62px}.ib td:nth-child(3),.ib td:nth-child(4){min-width:130px}.ib td button{padding:5px 8px;font-size:12px;white-space:nowrap;min-height:32px}.ibBar{position:sticky;bottom:0;background:white;border-top:2px solid #1f5db7;padding:12px;box-shadow:0 -6px 20px #17235212}.ibPics,.ibCard{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:16px 0}.ibPics label,.ibCard div,.ib label{min-width:0;overflow-wrap:anywhere}.ibPics label>div,.ibCard>div:not(:first-child){background:#f4f7fb;text-align:center;padding:10px;display:grid;place-items:center;min-height:150px}.ib img{display:block;width:100%;height:190px;object-fit:contain;cursor:zoom-in}.ib img.ibZoom{position:fixed;inset:0;background:#101b2aef;height:100%;z-index:150;cursor:zoom-out}.ibCard{grid-template-columns:2fr 1fr 1fr;border:1px solid #adc0d3;border-radius:9px;padding:14px;font-size:13px}.ibStamp{display:none}
 @media(max-width:1200px){.ib .ibFilter{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.ib .ibFilter,.ibMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ibCard,.ibPics,.ibCheck fieldset:not([hidden]){grid-template-columns:1fr}.ib .painel{padding:10px}.ibBar button{font-size:12px;padding:7px}.ibCheck{padding:9px}}
 @media print{.ib .ibFilter,.ib button,.ib th:last-child,.ib td:last-child,.ib .pvrow>.pvrow{display:none!important}.ibStamp{display:block}.ibCard{grid-template-columns:2fr 1fr 1fr;break-inside:avoid}.ibMetrics{grid-template-columns:repeat(4,1fr)}.ib table,.ib table td,.ib table th,.ib td:nth-child(3),.ib td:nth-child(4){min-width:0;font-size:9px;padding:4px}.ib .tabela{overflow:visible}.ibTag{font-size:9px;white-space:normal}.ib *{print-color-adjust:exact}}
+
+.ib .ibList{padding:0;border-radius:5px;font:13px "Segoe UI",Arial,sans-serif;color:#18263a}
+.ib .ibList h3{margin:0 0 13px;padding:13px 11px;font-size:13px;color:#667387;text-transform:none;letter-spacing:0;border-bottom:1px solid #dae1e8}
+.ibCheck{padding:12px 10px;border-bottom:1px solid #e5e9ed}
+.ibLine{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
+.ibLine b{text-transform:uppercase}.ibLine [role=group]{display:flex}
+.ibLine button{--ibColor:#088752;flex:1;gap:7px;background:white;color:var(--ibColor);border:1px solid var(--ibColor);border-radius:5px 0 0 5px;padding:4px;min-height:34px;font:13px "Segoe UI",Arial,sans-serif}
+.ibLine button[value=NOK]{--ibColor:#dc3545;border-radius:0 5px 5px 0}
+.ibLine button[value="N/A"]{--ibColor:#62718a;border-radius:5px;margin-left:4px;flex:.45}
+#ibForm:not(.ibNA) .ibLine button[value="N/A"][aria-pressed=false]{display:none}
+.ibLine button[aria-pressed=true]{background:var(--ibColor);color:white}
+.ibLine button:hover{box-shadow:inset 0 0 0 1px var(--ibColor)}
+.ibLine svg{width:13px;height:13px;fill:currentColor}
+.ibCheck fieldset:not([hidden]){display:grid;grid-template-columns:2.55fr 1fr 1fr 1.5fr;gap:6px;padding:14px 12px 12px;border:1px dashed #ed4252;border-radius:7px;background:#fff5f5;min-width:0;margin:13px 0 0}
+.ibCheck label{font-size:11px;font-weight:600;color:#cf2136;margin:0}
+.ibCheck :is(select,input,textarea){display:block;margin:3px 0 0;font:12px "Segoe UI",Arial,sans-serif;height:31px;min-height:0;padding:5px 8px;color:#1b3453;border-radius:5px;background:white;width:100%}
+.ibCheck textarea{height:49px;resize:vertical}.ibCheck input[type=file]{padding:0}.ibCheck input::file-selector-button{height:100%;border:0;border-right:1px solid #dce4ed;background:#f6f8fa;margin-right:9px;color:#203953}
+.ibBar label input{width:16px;height:16px;min-height:0;vertical-align:middle}
+#ibForm [hidden]{display:none!important}
+@media(max-width:800px){.ibLine{grid-template-columns:1fr;gap:10px}.ibCheck fieldset:not([hidden]){grid-template-columns:1fr 1fr}.ibCheck label:first-child,.ibCheck label:last-child{grid-column:1/-1}}
+
 
 </style></head>
 
@@ -850,7 +871,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.0.0 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 3.0.1 · Acessos · Supabase
 </footer>
 
 </div>
@@ -4243,7 +4264,7 @@ const btn=(t,f)=>`<button type="button" onclick="IBM.${f}">${t}</button>`;
 const tag=v=>`<span class="ibTag c${['Alta','Média','Baixa','Pendente','Em andamento','Resolvido','OK'].indexOf(v)}">${E(v||'Não avaliado')}</span>`;
 function reset(){seq++;rows=[];shown=[];current=null;q={};pos=0;page='';root.classList.remove('ib')}
 function nav(){
- $('menu').innerHTML=[['home','Monitoramento'],...(inspeciona()?[['new','+ Nova inspeção']]:[]),['detail','Relatório detalhado'],['photo','Relatório fotográfico'],['history','Histórico'],['oil','Óleo'],['analysis','Análise de recorrências']].map(([k,t])=>`<button ${page===k?'aria-current="page"':''} onclick="IBM.go('${k}')">${t}</button>`).join('')+`<button onclick="PV.go('preventiva')">Preventiva ↗</button>`
+ $('menu').innerHTML=[['home','Monitoramento'],...(inspeciona()?[['new','+ Nova inspeção']]:[]),['detail','Relatório detalhado'],['photo','Relatório fotográfico'],['history','Histórico'],['analysis','Análise de recorrências']].map(([k,t])=>`<button ${page===k?'aria-current="page"':''} onclick="IBM.go('${k}')">${t}</button>`).join('')
 }
 async function open(u,p='home'){
  unit=u;root.classList.add('ib');page=p;nav();const t=++seq;root.innerHTML='<div class="painel">Carregando inspeções de motores…</div>';
@@ -4265,16 +4286,16 @@ function metrics(a){
 }
 function draw(){
  const t=++seq,home=page==='home',photo=page==='photo',size=photo?12:50;
- let a=rows.filter(x=>(!q.frota||x.frota.includes(q.frota.trim().toUpperCase()))&&['especialidade','item','estado'].every(k=>!q[k]||q[k]===x[k])&&(!q.crit||q.crit===(x.crit||'Não avaliado'))&&(!q.de||x.dia>=q.de)&&(!q.ate||x.dia<=q.ate)&&(!q.dias||pending(x)&&q.dias===(days(x)<=7?'Até 7':days(x)<=15?'8 a 15':days(x)<=30?'16 a 30':'Mais de 30'))&&(page!=='oil'||/óleo|lubrifica/i.test(x.item)));
+ let a=rows.filter(x=>(!q.frota||x.frota.includes(q.frota.trim().toUpperCase()))&&['especialidade','item','estado'].every(k=>!q[k]||q[k]===x[k])&&(!q.crit||q.crit===(x.crit||'Não avaliado'))&&(!q.de||x.dia>=q.de)&&(!q.ate||x.dia<=q.ate)&&(!q.dias||pending(x)&&q.dias===(days(x)<=7?'Até 7':days(x)<=15?'8 a 15':days(x)<=30?'16 a 30':'Mais de 30')));
  if(page==='analysis'){
  const counts=new Map();for(let x of a.filter(x=>pending(x)||x.estado==='Resolvido')){let k=x.frota+' '+x.item;counts.set(k,(counts.get(k)||0)+1)}
  a=a.filter(x=>(pending(x)||x.estado==='Resolvido')&&counts.get(x.frota+' '+x.item)>1).map(x=>({...x,count:counts.get(x.frota+' '+x.item)})).sort((a,b)=>b.count-a.count||a.frota.localeCompare(b.frota)||a.item.localeCompare(b.item))
  }
  shown=home?a.filter(pending):photo?a.filter(x=>pending(x)||x.estado==='Resolvido'):a;
  if(pos>=shown.length)pos=0;
- const part=shown.slice(pos,pos+size),title={home:'Monitoramento',detail:'Relatório detalhado',photo:'Relatório fotográfico de pendências',history:'Histórico de inspeções',oil:'Óleo • nível e vazamentos',analysis:'Recorrências por frota e item'}[page];
+ const part=shown.slice(pos,pos+size),title={home:'Monitoramento',detail:'Relatório detalhado',photo:'Relatório fotográfico de pendências',history:'Histórico de inspeções',analysis:'Recorrências por frota e item'}[page];
  root.innerHTML=`<div class="pvtitle"><div><h2>IBM <span> / ${title}</span></h2>Inspeções Básicas de Motores · ${E(unit)}</div>${btn('Imprimir / PDF','printAll()')}</div>
- ${filters()}${home||page==='detail'||page==='oil'?metrics(a):''}
+ ${filters()}${home||page==='detail'?metrics(a):''}
  <div class="ibStamp">${E(eu.nome)} · ${new Date().toLocaleString('pt-BR')} · ${E(Object.values(q).filter(Boolean).join(' · '))}</div>
  <section class="painel"><div class="pvrow"><h3>${home?'Pendências':title} · ${shown.length}</h3>
  ${shown.length>size?`<div class="pvrow">${pos?btn('Anterior','move(-'+size+')'):''}${pos+1}–${pos+part.length} de ${shown.length}${pos+size<shown.length?btn('Próxima','move('+size+')'):''}</div>`:''}</div>
@@ -4306,16 +4327,32 @@ function create(){
  batch=crypto.randomUUID();
  const specs=unique(['Colhedora','Caminhão - Canavieiro','Caminhão - Bombeiro','Trator - Transbordo','Carregadeira - Cana','Carregadeira - Agrícola','Irrigação',...rows.map(x=>x.especialidade)]);
  root.innerHTML=`<h2>IBM / Nova inspeção</h2><form id="ibForm" oninput="IBM.dirty()" onsubmit="IBM.save(event)">
- <div class="painel pvfields"><label>Frota<input required name="frota" list="ibFleet" maxlength="24" pattern="[A-Za-z0-9._/\\-]+" onchange="IBM.fleet(this.value)"></label><datalist id="ibFleet">${opt(unique([...Object.keys(equipamentos).filter(f=>equipamentos[f].ativo),...rows.map(x=>x.frota)]),'',null)}</datalist>
- <label>Especialidade<input required id="ibSpec" name="especialidade" maxlength="100" list="ibSpecs"></label><datalist id="ibSpecs">${opt(specs,'',null)}</datalist>
- <label>Data<input type="date" name="dia" required value="${hoje()}" max="${hoje()}"></label><label>Horímetro (h)<input name="horas" type="number" step="0.1" min="0" max="999999999.9"></label><label>Inspetor<input required name="tecnico" maxlength="120" value="${E(eu.nome)}"></label></div>
- <div class="painel"><div class="pvrow"><h3>Checklist do motor</h3><span>Use N/A para itens que não se aplicam.</span></div>
- ${items.map((x,i)=>`<div class="ibCheck"><div class="pvrow"><b>${i+1}. ${x}</b><div class="pvrow">${['OK','Pendente','N/A'].map(v=>`<label><input type="radio" required name="s${i}" value="${v}" onchange="IBM.answer(${i},this.value)">${v}</label>`).join('')}</div></div>
- <fieldset id="ibExtra${i}" hidden disabled><label>Observação<input name="obs${i}" required maxlength="3000"></label><label>Criticidade<select name="crit${i}">${opt(levels,'','Não avaliado')}</select></label><label>Evidência<input type="file" accept="image/*" name="foto${i}"></label></fieldset></div>`).join('')}</div>
- <div class="ibBar pvrow"><b id="ibProgress">0 / ${items.length} itens</b>${btn('Cancelar',"go('home')")}<button>Salvar inspeção</button></div></form>`
+ <div class="painel pvfields"><label>Frota<input required name="frota" autocomplete="off" maxlength="24" pattern="[A-Za-z0-9._\\/\\-]+" onchange="IBM.fleet(this.value)"></label>
+ <label>Especialidade<select required id="ibSpec" name="especialidade" onchange="IBM.spec(this.value)">${opt(specs,'','Selecione…')}<option value="*">Outra…</option></select></label>
+ <label hidden id="ibOther">Outra especialidade<input name="outra" disabled required maxlength="100"></label>
+  <label>Data<input type="date" name="dia" required value="${hoje()}" max="${hoje()}"></label><label>Horímetro (h)<input name="horas" type="number" step="0.1" min="0" max="999999999.9"></label><label>Inspetor<input required name="tecnico" maxlength="120" value="${E(eu.nome)}"></label></div>
+ <section class="painel ibList"><h3>☑ Itens de Verificação</h3>
+ ${items.map((x,i)=>`<div class="ibCheck"><div class="ibLine"><b>${E(x)}</b><div role="group" aria-label="${E(x)}"><input type="hidden" name="s${i}">
+ <button type="button" aria-pressed="false" value="OK" onclick="IBM.answer(${i},this)"><svg viewBox="0 0 24 24"><path d="M2 10h4v12H2zM8 10l5-6V1c4 0 4 4 3 7h5q3 0 2 4l-3 9H8z"/></svg>OK</button>
+ <button type="button" aria-pressed="false" title="Não conforme" value="NOK" onclick="IBM.answer(${i},this)"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1L0 22h24zM11 8h2v7h-2zM11 17h2v2h-2z"/></svg>NOK</button>
+ <button type="button" aria-pressed="false" value="N/A" onclick="IBM.answer(${i},this)">N/A</button></div></div>
+ <fieldset id="ibExtra${i}" hidden disabled><label>O que houve?<textarea name="obs${i}" required maxlength="3000" placeholder="Descreva o problema..."></textarea></label><label>Criticidade<select name="crit${i}">${opt(levels,'Baixa','Não avaliado')}</select></label><label>Status<select name="status${i}">${opt(states.slice(0,2),'Pendente',null)}</select></label><label>Evidência<input type="file" accept="image/*" name="foto${i}"></label></fieldset></div>`).join('')}</section>
+  <div class="ibBar pvrow"><label><input type="checkbox" onchange="this.form.classList.toggle('ibNA',this.checked)"> Mostrar N/A</label><b id="ibProgress" aria-live="polite">0 / ${items.length} itens</b>${btn('Cancelar',"go('home')")}<button>Salvar inspeção</button></div></form>`
 }
-function fleet(f){let v=equipamentos[f.toUpperCase()]?.tipo||rows.find(x=>x.frota===f.toUpperCase())?.especialidade;if(v)$('ibSpec').value=v}
-function answer(i,v){const el=$('ibExtra'+i);el.hidden=el.disabled=v!=='Pendente';el.parentElement.classList.toggle('ibBad',!el.hidden);$('ibProgress').textContent=root.querySelectorAll('input:checked').length+' / '+items.length+' itens'}
+function spec(v){$('ibOther').hidden=$('ibOther').querySelector('input').disabled=v!=='*'}
+function fleet(f){
+ const el=$('ibSpec'),v=rows.find(x=>x.frota===f.toUpperCase())?.especialidade||equipamentos[f.toUpperCase()]?.tipo;
+ if(el.value&&el.value!==el.dataset.auto)return;
+ if(v&&![...el.options].some(o=>o.value.toLowerCase()===v.toLowerCase()))el.add(new Option(v,v));
+ el.value=el.dataset.auto=[...el.options].find(o=>o.value.toLowerCase()===v?.toLowerCase())?.value||'';spec(el.value)
+}
+function answer(i,button){
+ const group=button.parentElement,field=group.querySelector('input'),el=$('ibExtra'+i);
+ field.value=field.value===button.value?'':button.value;
+ group.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(field.value===b.value)));
+ el.hidden=el.disabled=field.value!=='NOK';alterado=true;
+ $('ibProgress').textContent=root.querySelectorAll('.ibLine [aria-pressed=true]').length+' / '+items.length+' itens'
+}
 async function file(f,pdf=false){
  if(!f?.size)return null;
  if(pdf){if(f.size>3145728||await f.slice(0,5).text()!=='%PDF-')throw Error('Anexe um PDF de até 3 MB.');return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=()=>rej(Error('Falha ao ler PDF.'));r.readAsDataURL(f)})}
@@ -4330,11 +4367,13 @@ async function save(e){
  try{
  let result;
  if(fresh){
- const base={lote:batch,usina_id:eu.usina_id,frota:get('frota').toUpperCase(),dia:get('dia'),especialidade:get('especialidade'),tecnico:get('tecnico'),horas:get('horas')||null};
+ const base={lote:batch,usina_id:eu.usina_id,frota:get('frota').toUpperCase(),dia:get('dia'),especialidade:get('especialidade')==='*'?get('outra'):get('especialidade'),tecnico:get('tecnico'),horas:get('horas')||null};
  if(!base.especialidade||!base.tecnico||equipamentos[base.frota]?.ativo===false)throw Error('Confira a frota, especialidade e inspetor.');
  const parts=[];
  for(const [i,item] of items.entries()){
- const estado=get('s'+i),obs=get('obs'+i);if(estado==='Pendente'&&!obs)throw Error('Informe o diagnóstico de '+item);
+ const choice=get('s'+i),estado=choice==='NOK'?get('status'+i):choice,obs=get('obs'+i);
+ if(!choice){form.inert=false;form.elements['s'+i].parentElement.querySelector('button').focus();throw Error('Marque OK, NOK ou N/A em '+item)}
+ if(choice==='NOK'&&!obs)throw Error('Informe o diagnóstico de '+item);
  parts.push({...base,item,estado,obs,crit:get('crit'+i),foto:await file(d.get('foto'+i))})
  }
  if(t!==seq)return;
@@ -4374,7 +4413,7 @@ async function edit(i){
  }catch(e){alert(e.message)}
 }
 function back(){if(podeSair()){current=null;draw()}}
-return {open,reset,go,move,edit,back,save,filter,printAll,fleet,answer,dirty:()=>alterado=true}
+return {open,reset,go,move,edit,back,save,filter,printAll,fleet,spec,answer,dirty:()=>alterado=true}
 })();
 
 carregarCanavial(); login();
