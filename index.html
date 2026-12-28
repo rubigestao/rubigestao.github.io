@@ -907,7 +907,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.1.1 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 3.1.2 · Acessos · Supabase
 </footer>
 
 </div>
@@ -2949,7 +2949,7 @@ function desgastePorGrupo(lista,teste=false,catalogo=null){
     for(const g of [f,p,geral]){
      g.total++;
      const valido=m[l+"_estado"]!=="Fora da curva"&&Number.isFinite(v)&&v>=0&&v<=100;
-     const estado=m[l+"_estado"];
+     const estado=valido&&!teste&&m.atencao==null&&m.critico==null?faixaMR(v):m[l+"_estado"];
      if(valido&&estado==="Normal")g.ok++;
      if(valido||teste){
       if(estado==="Atenção")g.at++;
@@ -3778,14 +3778,22 @@ function barraMR(t){
  return `<div class="faixa">${Object.entries(t).map(([k,v])=>`<div style="background:${tom(k)};flex:${v}"></div>`).join("")}</div>
  <div class="totais">${Object.entries(t).map(([k,v])=>`<span style="color:${tom(k)}">${k} · ${v}</span>`).join("")}</div>`
 }
-function interpolar(curva,v){
- if(v===null)return "";
- const a=Object.entries(curva);
- for(let i=1;i<a.length;i++){
- const [p,x]=a[i-1],[q,y]=a[i];
- if(v>=Math.min(x,y)&&v<=Math.max(x,y))return numero(Math.round((+p+(v-x)*(q-p)/(y-x))*100)/100)+"%"
+// Centésimos inteiros para reproduzir o arredondamento numeric do banco.
+function percentualMR(curva,v){
+ if(!Number.isFinite(v))return null;
+ const pontos=Object.keys(curva).map(Number).sort((a,b)=>a-b);
+ const mm=x=>Math.round(x*100),valor=mm(v);
+ for(let i=1;i<pontos.length;i++){
+  const a=pontos[i-1],b=pontos[i],x=mm(curva[a]),y=mm(curva[b]);
+  if(x===y||valor<Math.min(x,y)||valor>Math.max(x,y))continue;
+  return (a*100+Math.round(Math.abs(valor-x)*(b-a)*100/Math.abs(y-x)))/100
  }
- return "Fora da curva"
+ return null
+}
+function legendaCurvaMR(c){
+ if(!c)return "";
+ const t=c.curva,op=t[100]>t[0]?["<",">"]:[">","<"];
+ return "Nova "+numero(t[0])+" → 100% em "+numero(t[100])+" mm · OK "+op[0]+" "+numero(t[70])+" · Atenção "+numero(Math.min(t[70],t[80]))+" a "+numero(Math.max(t[70],t[80]))+" · Crítico "+op[1]+" "+numero(t[80])+" mm"
 }
 function suportaITM(e){
  return e?.fabricante.trim().toUpperCase()==="JOHN DEERE"&&["CH570","CH670"].includes(e.modelo.trim().toUpperCase())
@@ -3857,6 +3865,9 @@ function atualizarMR(){
  }
  campo.hidden=!lista.length;
  const c=lista.find(x=>x.variante===campo.value);
+ const info=$("escalaMR"+i);
+ info.hidden=!c;
+ if(info.textContent!==legendaCurvaMR(c))info.textContent=legendaCurvaMR(c);
  const curvas=c?[c]:possivel||ok?candidatos:[];
  const pontos=curvas.flatMap(x=>Object.values(x.curva)),min=Math.min(...pontos),max=Math.max(...pontos);
  const faixa=numero(min)+" a "+numero(max)+" mm";
@@ -3881,8 +3892,8 @@ function atualizarMR(){
  else if(possivel)msg="Confirme a marca da corrente.";
  else if(!c)msg="Selecione a referência de "+nome+".";
  else{
- const out=interpolar(c.curva,v);
- const pct=out.endsWith('%')?Number(out.slice(0,-1).replace(',','.')):NaN;
+ const pct=percentualMR(c.curva,v);
+ const out=numero(pct)+"%";
  const status=faixaMR(pct);
  cor=({'Normal':'#dcf6e5','Atenção':'#fff1ba','Crítico':'#ffe0e2'})[status]||'';
  tom=({'Normal':'#14532d','Atenção':'#854400','Crítico':'#991b1b'})[status]||tom;
@@ -3911,6 +3922,7 @@ function montarMR(r){
  const linha=$("esquerdo"+i).closest(".form-linha");
  linha.querySelector("b").insertAdjacentHTML("afterend",`<select aria-label="Referência de ${n}" class="referencia" id="ref${i}"></select>`);
  const ref=$("ref"+i);linha.querySelector("b").append(ref);
+ ref.insertAdjacentHTML("afterend",`<small id="escalaMR${i}" style="font-size:12px;font-weight:500;color:#394e60;line-height:1.5"></small>`);
  for(const l of ["esquerdo","direito"])$(l+i).insertAdjacentHTML("afterend",`<small class="prev" id="prev${l}${i}"></small>`)
  });
  atualizarMR();
