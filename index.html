@@ -772,6 +772,15 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 @media print{.pv{margin:0}.pvuser header{display:none}.pv table{min-width:0;width:100%}.pv td,.pv th{font-size:10px;min-width:0;white-space:normal}.pvmetrics{display:flex}.pvmetrics div{flex:1;padding:7px}.pvmetrics strong{font-size:17px}.pv .painel,.pv .tabela{overflow:visible;break-inside:auto}.pv tr{break-inside:avoid}}
 
 #menu button[aria-current="page"]{background:#123e76;box-shadow:inset 0 -3px #8ebcff}
+.pvcheck h4,.pvrow>span{display:flex;align-items:baseline;gap:10px}
+.pvcheck h4::before,.pvrow>span::before{content:"";display:inline-block;background:#10151c;flex:none;width:9px;height:12px;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);border-radius:1px}
+.pvrow.pvfail{border:2px solid #d92036;border-radius:7px;background:#fff6f6;padding:10px 14px;margin:3px 0}
+.pvrow .pvdef{background:transparent;padding:3px 0;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+.pvdef label{min-width:0}
+.pvdef label:last-child{grid-column:1/-1}
+.pvdef label:first-child{color:#ac1731}
+.pvdef select,.pvdef input{background:white;width:100%;color:#182940}
+@media(max-width:720px){.pvrow .pvdef{grid-template-columns:1fr}}
 
 </style></head>
 
@@ -795,7 +804,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 2.0.1 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 2.0.2 · Acessos · Supabase
 </footer>
 
 </div>
@@ -4056,9 +4065,10 @@ function form(){
  }
 }
 function line(j){
+ $("pvitem"+j).classList.toggle("pvfail",action(cur.itens[j]));
  const i=cur.itens[j],attr=k=>`data-j="${j}" data-field="${k}"`,sel=(k,n,a)=>`<label>${n}<select required ${attr(k)}><option value="">Selecione…</option>${options([...new Set([...a,...(i[k]?[i[k]]:[])])],i[k])}</select></label>`;
  $('pvitem'+j).innerHTML=`<span>${E(i.n)}</span><div>${['OK','NÃO'].map(s=>btn(s,`answer(${j},'${s}')`,(s==='OK'?'good':'bad')+(i.s===s?' chosen':''))).join('')}${i.s==='Ajustado'?'<b> Ajustado</b>':''}</div>
- ${action(i)?`<div class="pvfields pvdef">${sel('d','Informe o defeito',cfg?.itens||def)}${sel('esp','Especialidade',spec)}${sel('crit','Criticidade',crit)}<label>Detalhes adicionais<input maxlength="350" ${attr('obs')} value="${E(i.obs)}" placeholder="Opcional"></label></div>`:''}`
+ ${action(i)?`<div class="pvfields pvdef">${sel('d','Informe o defeito',cfg?.itens||def)}${sel('esp','Oficina responsável',spec)}${sel('crit','Criticidade',crit)}<label>Detalhes adicionais<input maxlength="350" ${attr('obs')} value="${E(i.obs)}" placeholder="Opcional"></label></div>`:''}`
 }
 function answer(j,s){
  const i=cur.itens[j];if(i.s===s)return;
@@ -4071,7 +4081,7 @@ function reports(){
  const os=page==='os'||page==='stats',sel=(k,n,a)=>`<label>${n}<select name="${k}"><option value="">Todos</option>${options(a,filter[k])}</select></label>`;
  root.innerHTML=`<div class="pvtitle"><h2>${({rel:'Relatórios de preventiva',ofrel:'Relatório de oficina',os:'Ordens de serviço',stats:'Indicadores de manutenção'})[page]}</h2><div class="nao-imprimir"><button onclick="window.print()">Imprimir / PDF</button></div></div>
  <form class="pvfields painel nao-imprimir" id="pvfilter"><label>Data inicial<input name="a" type="date" value="${E(filter.a)}"></label><label>Data final<input name="b" type="date" value="${E(filter.b)}"></label><label>Frota<input name="f" value="${E(filter.f)}"></label>${sel('t','Equipamento',[C,T])}
- ${os?sel('item','Item',[...new Set([...base(C),...base(T)].map(i=>i.n))])+sel('esp','Especialidade',spec)+sel('crit','Criticidade',crit)+sel('status','Situação',['Pendentes','Resolvidos']):''}<button>Filtrar</button>${goBtn('Limpar',page)}</form><div id="pvresults"></div>`;
+ ${os?sel('item','Item',[...new Set([...base(C),...base(T)].map(i=>i.n))])+sel('esp','Oficina responsável',spec)+sel('crit','Criticidade',crit)+sel('status','Situação',['Pendentes','Resolvidos']):''}<button>Filtrar</button>${goBtn('Limpar',page)}</form><div id="pvresults"></div>`;
  $('pvfilter').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(f.a&&f.b&&f.a>f.b)return alert('Confira o período.');filter=f;results()};results()
 }
 function results(){
@@ -4081,7 +4091,7 @@ function results(){
  const avg=closed.length?numero(closed.reduce((sum,{x,i})=>sum+(Date.parse(i.fim)-Date.parse(x.dia))/86400000,0)/closed.length)+' dias':'—';
  const metric=cards(os?[['Pendentes',open],['Tempo médio até ajuste',avg],['Resolvidos',closed.length],['Conformes',items.length-issues.length]]:[['Total de preventivas',xs.length],['Caminhões',xs.filter(x=>x.tipo===T).length],['Colhedoras',xs.filter(x=>x.tipo===C).length],['Não conformidades',issues.length],['Manutenções realizadas',closed.length]]);
  const detail=x=>btn('Ver',`view('${x.id}')`);
- const table=os?tabela(['Data','Frota','Item / Defeito','Especialidade','Criticidade','Situação','OS','Ação'],issues.filter(({i})=>!f.status||(f.status==='Pendentes')===action(i)).sort((a,b)=>Number(action(b.i))-Number(action(a.i))||crit.indexOf(b.i.crit)-crit.indexOf(a.i.crit)).map(({x,i,j})=>`<tr><td>${dataBR(x.dia)}</td><td>${E(x.frota)}</td><td>${E(i.n)}<br>${E(i.d)} · ${E(i.obs)}</td><td>${E(i.esp)}</td><td>${E(i.crit)}</td><td class="${action(i)?'pvred':'pvgreen'}">${action(i)?'Pendente':'Resolvido'}</td><td>${E(i.os||'—')}</td><td>${detail(x)} ${action(i)&&inspeciona()?btn('Tratar',`repair('${x.id}',${j})`):''}</td></tr>`)):
+ const table=os?tabela(['Data','Frota','Item / Defeito','Oficina responsável','Criticidade','Situação','OS','Ação'],issues.filter(({i})=>!f.status||(f.status==='Pendentes')===action(i)).sort((a,b)=>Number(action(b.i))-Number(action(a.i))||crit.indexOf(b.i.crit)-crit.indexOf(a.i.crit)).map(({x,i,j})=>`<tr><td>${dataBR(x.dia)}</td><td>${E(x.frota)}</td><td>${E(i.n)}<br>${E(i.d)} · ${E(i.obs)}</td><td>${E(i.esp)}</td><td>${E(i.crit)}</td><td class="${action(i)?'pvred':'pvgreen'}">${action(i)?'Pendente':'Resolvido'}</td><td>${E(i.os||'—')}</td><td>${detail(x)} ${action(i)&&inspeciona()?btn('Tratar',`repair('${x.id}',${j})`):''}</td></tr>`)):
  tabela(['Registro','Data','Frota','Equipamento','Técnico','Problemas','Ações'],xs.map(x=>`<tr><td>#${x.id.slice(0,8)}</td><td>${dataBR(x.dia)}</td><td><b>${E(x.frota)}</b></td><td>${E(x.tipo)}</td><td>${E(x.tecnico)}</td><td class="${count(x)?'pvred':'pvgreen'}">${count(x)?count(x)+' pendentes':'Sem pendências'}</td><td>${detail(x)} ${inspeciona()?btn('Editar',`start('${x.tipo}','${x.id}')`,'alt'):''}</td></tr>`));
  const totals=new Map();for(const {i} of issues)totals.set(i.g,1+(totals.get(i.g)||0));
  $('pvresults').innerHTML=`<p>${E(unit)} · ${E(Object.values(f).filter(Boolean).join(' · ')||'Todo o período')}</p>${metric}
