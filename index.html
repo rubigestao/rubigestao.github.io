@@ -918,7 +918,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.3.1 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 3.3.2 · Acessos · Supabase
 </footer>
 
 </div>
@@ -4718,7 +4718,7 @@ const AgendaIBM=(()=>{
    <label>Especialidade atual<select id="agEsp" onchange="AgendaIBM.filtrar()"><option value="">Todas</option>${op(lista.map(x=>x.especialidade))}</select></label>
    ${cad?'':`<label>Dias sem abastecer<select id="agDias" onchange="AgendaIBM.filtrar()"><option value="">Todos</option>${faixas.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')}<option value="sem">Sem registro</option></select></label><label>Status da O.S.<select id="agSit" onchange="AgendaIBM.filtrar()"><option value="">Todos</option>${op(lista.flatMap(x=>x.ordens.map(o=>o[1])))}</select></label><label>Manutenção<select id="agOS" onchange="AgendaIBM.filtrar()"><option value="">Todas</option><option value="sim">Com O.S.</option><option value="nao">Sem O.S.</option>${Object.entries(tipos).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select></label>`}
    <button onclick="AgendaIBM.limpar()">Limpar</button></div>
-   <div id="agLista"></div></section></section>`;
+   <div id="agSaida" class="pvrow"></div><div id="agLista"></div></section></section>`;
    montarImportacao(id);render()
   }catch(e){if(id===token)root.innerHTML='<section class="painel">'+E(e.message)+' <button onclick="AgendaIBM.abrir('+cad+')">Tentar novamente</button></section>'}
  }
@@ -4726,6 +4726,93 @@ const AgendaIBM=(()=>{
   if(!x.ordens.length)return '<span class="ajuda">Sem O.S. na planilha</span>';
   return x.ordens.map(([n,s,m,d,t])=>`<details class="agOrdem"><summary><b>O.S. ${E(n)}</b> · ${E(tipos[m]||m)} (${E(m)}) · Status ${E(s)} · ${dataBR(d)}<span>${E(t||'Sem descrição')}</span></summary><div>${E(t||'Sem descrição')}</div></details>`).join('')
  }
+ function emitirIBM(linhas,quadro,pdf){
+  if(!linhas.length||!eu)return;
+  const titulo=quadro==='os'?'Abastecimento com O.S. aberta':'Programação IBM';
+  const cor=quadro==='os'?'88411c':'07594e',tinta='183044',branco='ffffff';
+  const filtros=Array.from(document.querySelectorAll('.agFiltros label')).flatMap(label=>{
+   const c=label.querySelector('input,select');
+   return c?.value.trim()?[label.firstChild.textContent+' · '+(c.selectedOptions?.[0]?.textContent||c.value.trim())]:[]
+  });
+  const paginas=[],ctx=document.createElement('canvas').getContext('2d');
+  ctx.font='bold 9.5px Arial, sans-serif';
+  function quebra(valor,w){
+   const lista=[];
+   for(const par of String(valor).split(/\r?\n/)){
+    let atual='';
+    for(const palavra of par.trim().split(/\s+/)){
+     const junto=atual?atual+' '+palavra:palavra;
+     if(ctx.measureText(junto).width<=w){atual=junto;continue}
+     if(atual)lista.push(atual);atual='';
+     for(const c of palavra){
+      if(ctx.measureText(atual+c).width>w){lista.push(atual);atual=''}
+      atual+=c
+     }
+    }
+    if(atual)lista.push(atual)
+   }
+   return lista
+  }
+  const cols=[132,110,87,53,123,287],cab=['Frota / Veículo','Modelo','Último abastec.','Dias','Situação IBM','O.S. / Manutenção / Status / Problema'];
+  let page,y,top;
+  const rect=(x,y,w,h,c)=>page.push({x,y,w,h,c});
+  const tx=(x,y,t,size=9,bold=false,c=tinta)=>page.push({x,y,t:String(t),size,bold,c});
+  const filtro=quebra(filtros.join('   |   ')||'Todas as frotas do quadro',778);
+  function novaPagina(){
+   page=[];paginas.push(page);
+   rect(25,22,792,47,cor);tx(37,38,'RUBI-SA    /    GESTÃO DE FROTA    /    IBM',8,true,branco);
+   tx(37,58,titulo,16,true,branco);
+   tx(610,40,linhas.length+(linhas.length===1?' frota':' frotas')+'   ·   '+dataBR(linhas[0].hoje),11,true,branco);
+   tx(610,56,'Base atualizada até '+dataBR(linhas[0].fechamento),9,false,branco);
+   y=83;
+   for(const l of filtro.slice(0,8)){tx(29,y,l,8.5);y+=11}
+   rect(25,y,792,21,'dce9ee');let x=25;
+   cab.forEach((l,i)=>{tx(x+6,y+14,l,8.5,true);x+=cols[i]});
+   top=y+=21
+  }
+  novaPagina();
+  linhas.forEach((r,k)=>{
+   const ordens=r.ordens.map(([n,s,m,d,t])=>'O.S. '+n+' · '+(tipos[m]||m)+' ('+m+') · Status '+s+' · '+dataBR(d)+'\n'+(t||'Sem descrição')).join('\n');
+   const cel=[r.frota+'\n'+r.veiculo,r.modelo||'—',dataBR(r.ultima)+'\n'+r.quantidade+' reg.',r.dias+' d',r.obs+'\n'+(r.inspecao?'Inspeção '+dataBR(r.inspecao):'Sem checklist'),ordens||'Sem O.S. na planilha'].map((v,i)=>quebra(v,cols[i]-14));
+   const total=Math.max(...cel.map(c=>c.length));let ini=0;
+   if(y+total*11+11>554&&y>top)novaPagina();
+   while(ini<total){
+    const n=Math.min(total-ini,Math.floor((554-y-11)/11)),h=n*11+11;
+    rect(25,y,792,h,k%2?'f2f6f8':branco);rect(25,y+h-1,792,1,'dce5ea');
+    let x=25;
+    cel.forEach((c,i)=>{
+     if(ini&&i===0&&ini>=c.length)tx(x+6,y+14,r.frota+' · continuação',8,true);
+     if(i===3&&!ini)rect(x+2,y+4,43,15,['d4f4e5','dceaff','ffeda1','ffdbb4','ffd2d6'][+r.grupo]||'e8edf0');
+     c.slice(ini,ini+n).forEach((v,j)=>tx(x+6,y+14+j*11,v,9,(i===0&&j===0)||i===3||(i===5&&v.startsWith('O.S. '))));
+     x+=cols[i]
+    });
+    y+=h;ini+=n;if(ini<total)novaPagina()
+   }
+  });
+  paginas.forEach((p,i)=>{page=p;rect(25,561,792,1,'c6d7de');tx(25,575,'Dias desde o último abastecimento    ·    '+titulo,8);tx(735,575,'Página '+(i+1)+' de '+paginas.length,8,true)});
+  if(!pdf){
+   const area=document.createElement('div');area.id='ibPrint332';
+   area.innerHTML='<style>@media screen{#ibPrint332{display:none}}@media print{@page{size:A4 landscape;margin:0}body>*:not(#ibPrint332){display:none!important}body,html,#ibPrint332{margin:0!important;padding:0!important;width:100%!important;max-width:none!important}#ibPrint332 svg{display:block;width:100%;height:209mm;break-after:page}#ibPrint332 svg:last-child{break-after:auto}}</style>'+paginas.map(p=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 842 595">'+p.map(o=>o.w?`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="#${o.c}"/>`:`<text x="${o.x}" y="${o.y}" fill="#${o.c}" style="font:${o.bold?'bold':'normal'} ${o.size}px Arial,sans-serif">${E(o.t)}</text>`).join('')+'</svg>').join('');
+   document.body.append(area);try{window.print()}finally{area.remove()}return
+  }
+  // PDF com texto selecionável. As strings em hexadecimal mantêm os offsets em bytes.
+  const hex=s=>Array.from(s.normalize('NFC'),c=>{const n=c.codePointAt(0);return (n<=255?n:({'—':151,'–':150,'“':147,'”':148,'’':146,'…':133,'•':149,'€':128}[c]||63)).toString(16).padStart(2,'0')}).join('');
+  const rgb=c=>c.match(/../g).map(v=>(parseInt(v,16)/255).toFixed(3)).join(' ')+' rg ';
+  const objs=['','<< /Type /Catalog /Pages 2 0 R >>','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'],kids=[];
+  for(const p of paginas){
+   const stream=p.map(o=>rgb(o.c)+(o.w?`${o.x} ${595-o.y-o.h} ${o.w} ${o.h} re f`:`BT /F${o.bold?2:1} ${o.size} Tf ${o.x} ${595-o.y} Td <${hex(o.t)}> Tj ET`)).join('\n')+'\n';
+   const id=objs.length;kids.push(id+' 0 R');
+   objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(id+1)+' 0 R >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream')
+  }
+  objs[2]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+kids.length+' >>';
+  let doc='%PDF-1.4\n',refs='0000000000 65535 f \n';
+  for(let i=1;i<objs.length;i++){refs+=String(doc.length).padStart(10,'0')+' 00000 n \n';doc+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}
+  const offset=doc.length;
+  doc+='xref\n0 '+objs.length+'\n'+refs+'trailer\n<< /Root 1 0 R /Size '+objs.length+' >>\nstartxref\n'+offset+'\n%%EOF\n';
+  const a=document.createElement('a');a.download='IBM-'+(quadro==='os'?'Abastecimento-OS':'Programacao')+'-'+linhas[0].hoje+'.pdf';
+  a.href=URL.createObjectURL(new Blob([doc],{type:'application/pdf'}));document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ }
+
  function render(){
   if(!$('agLista')||cad&&!admin())return;
   const busca=norm($('agBusca').value.trim()),tipo=$('agTipo').value,esp=$('agEsp').value,m=$('agOS')?.value,sit=$('agSit')?.value;
@@ -4736,6 +4823,13 @@ const AgendaIBM=(()=>{
   const result=base.filter(x=>inclui(x,modo));
   if(cad)result.sort((a,b)=>a.modelo.localeCompare(b.modelo,'pt-BR',{numeric:true})||a.frota.localeCompare(b.frota));
   if(modo==='os')result.sort((a,b)=>a.dias-b.dias||a.frota.localeCompare(b.frota,'pt-BR',{numeric:true}));
+  const saida=$('agSaida');
+  saida.replaceChildren();
+  if(['com','os'].includes(modo)){
+   const quadro=modo;
+   saida.innerHTML='<b>'+result.length+(result.length===1?' frota selecionada':' frotas selecionadas')+'</b><div><button type="button">Imprimir</button> <button type="button" style="background:#08745e">Gerar PDF</button></div>';
+   saida.querySelectorAll('button').forEach((b,i)=>{b.disabled=!result.length;b.onclick=()=>emitirIBM(result,quadro,i===1)})
+  }
   const max=Math.max(1,Math.ceil(result.length/25));
   pag=Math.min(pag,max-1);visiveis=result.slice(25*pag,25*pag+25);
   const head=cad?['Frota','Descrição','Modelo','Marca','Tipo · Especialidade','Placa','Ano','Tração']:['Frota / Veículo','Modelo','Último abastecimento','Dias sem abastecer','Situação IBM','O.S. · Manutenção · Status · Problema'];
