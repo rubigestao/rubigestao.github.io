@@ -884,6 +884,14 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 @media(max-width:800px){.pv .pvChoices{width:100%}.pv .pvChoices button{font-size:13px}.pv .pvChoices .bad:before{content:""}.pv .pvSummary,.pv .ibFilter{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.pv .pvSummary{grid-template-columns:repeat(3,1fr)}.pv .ibFilter{display:none!important}.ib #ibResults td:last-child{min-width:0}}
 
+.ag .pvtitle small{font-size:11px;color:#0a725c;letter-spacing:1px;font-weight:800}
+.agCards,.agFiltros{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:10px;margin:14px 0}
+.ag [data-grupo]{background:#203852;color:white}
+.ag [data-grupo="0"]{background:#10735c}.ag [data-grupo="1"]{background:#1a60c7}.ag [data-grupo="2"]{background:#ffda48;color:#433000}.ag [data-grupo="3"]{background:#ff9135;color:#462000}.ag [data-grupo="4"]{background:#c72640}.ag [data-grupo="sem"]{background:#566479}
+.agCards button{display:block;text-align:left;font-size:12px;line-height:1.35;border:0;border-radius:11px;padding:14px 11px;box-shadow:0 4px 10px #19385311}
+.agCards strong{display:block;font-size:27px;margin-bottom:4px}.agCards button[aria-pressed=true]{outline:2px solid #172f49;outline-offset:2px}
+.agFiltros{align-items:end;margin-top:0;grid-template-columns:repeat(auto-fit,minmax(154px,1fr))}.agFiltros label{min-width:0}.ag .pvrow{margin:14px 0}.ag .tabela{overflow:auto}.ag td{white-space:normal;min-width:84px;font-size:12px}.ag td:first-child{min-width:130px}.ag td:first-child b{font-size:15px;color:#174b82}
+.agDias{display:inline-block;padding:4px 12px;border-radius:7px}.agOrdem{min-width:225px;max-width:360px;padding:6px 0}.agOrdem summary{cursor:pointer;color:#174b82}.agOrdem span{display:block;color:#32485a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}.agOrdem[open] span{display:none}.agOrdem div{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px;background:#f1f5fa}.ag .agNova{background:#08745e}.ag button:disabled{opacity:.5}
 
 </style></head>
 
@@ -907,7 +915,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.1.2 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 3.2.0 · Acessos · Supabase
 </footer>
 
 </div>
@@ -3671,7 +3679,7 @@ function menuPrincipal(){
  menuBase();
  if(admin())$("menu").insertAdjacentHTML("beforeend",'<button onclick="acessos()">Acessos</button>');
  if(admin())$("menu").insertAdjacentHTML("beforeend",'<button onclick="testesMR()">Inspeções de teste</button>');
- $("menu").insertAdjacentHTML("beforeend",'<button onclick="frotas()">Equipamentos</button><button onclick="plano()">Plano de manutenção</button>');
+ $("menu").insertAdjacentHTML("beforeend",'<button onclick="plano()">Plano de manutenção</button>');
 }
 function sub(titulo){
  menuVoltar();
@@ -3681,8 +3689,8 @@ function tabela(cols,rows){
  return !rows.length?'<div class="aviso">Nenhum registro disponível.</div>':`<div class="tabela"><table><thead><tr>${cols.map(c=>"<th>"+c+"</th>").join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`
 }
 function frotas(){
- if(!eu)return false;
- if(!podeSair())return;sub("Equipamentos");
+ if(!admin())return false;
+ if(!podeSair())return;sub("Equipamentos · Material Rodante");
  const faltam=Object.keys(iniciais).filter(f=>!Object.hasOwn(equipamentos,f));
  $("conteudo").innerHTML+=`<section class="painel">
  ${admin()?`${faltam.length?`<button id="importar">Cadastrar frotas ${faltam.join(", ")}</button><p class="ajuda">Revise a lista antes de confirmar. Os cadastros existentes serão mantidos.</p>`:""}
@@ -3821,7 +3829,7 @@ function fichaMR(idx){
  return "<td>"+(cs.length?`<select aria-label="${n} · ${m}" data-chave="${i}-${m}"><option value="">Sem padrão</option>${cs.map(x=>op(x.variante,padraoMR(e,i,m))).join("")}</select>`:"—")+"</td>"
  }).join("")+"</tr>")):"";
  $("conteudo").innerHTML+=`<section class="painel"><h3>${escapar(e.fabricante+" "+e.modelo)}</h3>
- <form id="fichaMR"><div class="cadastro">${campo("Tração","tracao",["Esteiras","Pneus"])}${campo("Material rodante","origem",["Original de fábrica","Substituído","Parcialmente substituído"])}
+ <form id="fichaMR"><div class="cadastro">${e.tipo==="COLHEDORA"?'<label>Tração<input name="tracao" value="Esteiras" readonly></label>':campo("Tração","tracao",["Esteiras","Pneus"])}${campo("Material rodante","origem",["Original de fábrica","Substituído","Parcialmente substituído"])}
  <label>Marca e códigos das peças<input name="pecas" maxlength="200" value="${escapar(f.pecas||"")}"></label>
  <label>Manual, edição e página<input name="documento" maxlength="180" value="${escapar(f.documento||"")}"></label></div>
  ${grade?`<h3>Referências ITM por método</h3><p>Escolha apenas peças conferidas nos dois lados. Revise os padrões após trocas. Para remover uma seleção, escolha “Sem padrão”. Os limites de atenção e crítico são configurados na Central.</p>${grade}`:'<p class="aviso">Medições em mm. Aguardando curva validada para este modelo. Informar o manual não libera o cálculo.</p>'}
@@ -4163,25 +4171,28 @@ action=x=>x.s==="NÃO",all=()=>rows.filter(x=>x.estado==="Finalizada"),count=x=>
 matchMedia("(max-width:979px)").addEventListener("change",e=>{if(eu)document.body.classList.toggle("fold",e.matches)});
 function sidebar(){
  nav.innerHTML=`<button class="pvbrand" onclick="document.body.classList.toggle('fold')" aria-label="Alternar menu">☰ <b>Gestão de Frota</b></button><input type="search" aria-label="Pesquisar módulos" placeholder="Pesquisar módulos" oninput="PV.find(this.value)">
- ${[['ibm','◇','IBM · Inspeções básicas de motores'],['mr','◉','Material Rodante'],['preventiva','▦','Auditoria Pós-Preventiva']].map(([p,i,n])=>`<button data-p="${p}"  onclick="PV.go('${p}')"><span>${i}</span>${n}</button>`).join('')}`;
+ ${[['ibm','◇','IBM · Inspeções básicas de motores'],['mr','◉','Material Rodante'],['preventiva','▦','Auditoria Pós-Preventiva'],...(admin()?[['cad','▤','Equipamentos']]:[])].map(([p,i,n])=>`<button data-p="${p}"  onclick="PV.go('${p}')"><span>${i}</span>${n}</button>`).join('')}`;
  document.body.classList.add('pvuser');if(innerWidth<980)document.body.classList.add('fold');
 }
 function find(q){nav.querySelectorAll('[data-p]').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q.toLowerCase()))}
 function reset(){IBM.reset();$('pvchoose')?.remove();seq++;page='';rows=[];cfg=cur=null;loaded=false;filter={};document.body.classList.remove('pvuser','fold');nav.innerHTML='';root.classList.remove('pv')}
 function setup(n){unit=n;if(!nav.innerHTML)sidebar()}
 function mark(p){
- page=p;root.classList.toggle('pv',p!=='mr');nav.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('picked',b.dataset.p===(p==='mr'?'mr':p==='ibm'?'ibm':'preventiva')));if(innerWidth<980)document.body.classList.add('fold');
+ page=p;root.classList.toggle('pv',p!=='mr');nav.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('picked',b.dataset.p===(p==='cad'?'cad':p==='mr'?'mr':p==='ibm'?'ibm':'preventiva')));if(innerWidth<980)document.body.classList.add('fold');
  if(p!=='mr'&&p!=='ibm'){
  const links=[['painel','Painel gerencial'],...(inspeciona()?[['nova','+ Nova inspeção']]:[]),['agenda','Programação'],['rel','Histórico de inspeções'],['os','Ordens de serviço'],...(admin()?[['config','Códigos de defeito']]:[])];
  $("menu").innerHTML=links.map(([key,label])=>`<button data-p="${key}" ${p===key?'aria-current="page"':''} onclick="PV.go('${key}')">${label}</button>`).join('');
  }
 }
 async function go(p='painel',refresh=false){
- if(p==='nova')return choose();
+ if(p==='cad'&&!admin())return; if(p==='nova')return choose();
  if(!eu||!podeSair())return;
  if(p==='preventiva')p='painel';
  const token=++seq;cur=null;filter={};mark(p);
- IBM.reset();if(p==='ibm')return IBM.open(unit);if(p==='mr')return inicio();
+ IBM.reset();if(p==='cad'){
+ $('menu').innerHTML=`<button onclick="PV.go('cad')">Cadastro geral</button><button onclick="PV.go('mr').then(()=>{if(admin())frotas()})">Fichas de Material Rodante</button>`;
+ return AgendaIBM.abrir(true)
+ }if(p==='ibm')return IBM.open(unit);if(p==='mr')return inicio();
  if(!loaded||refresh||navigator.onLine&&['rel','os','painel','agenda'].includes(p)){
  root.innerHTML='<div class="painel">Atualizando preventivas…</div>';
  try{
@@ -4383,7 +4394,7 @@ function view(id,snapshot){
  ${tabela(['Item de verificação','Avaliação','Diagnóstico e manutenção'],x.itens.map((i,j)=>`${x.itens[j-1]?.g!==i.g?'<tr><th colspan="3">'+E(i.g)+'</th></tr>':''}<tr><td>${E(i.n)}</td><td class="${action(i)?'pvred':i.s==='N/A'?'':'pvgreen'}">${E(i.s)}</td><td>${E([i.d,i.esp,i.crit,i.obs,i.os&&'OS '+i.os,i.resp,i.acao,i.fim&&dataBR(i.fim)].filter(Boolean).join(' · '))}</td></tr>`))}
  </div>`
 }
-return {versions,setup,go,offline,reset,find,start,resume,discard,answer,view,render,repair,cancel,refresh:()=>page==='mr'?atualizar():go(page==='nova'?'painel':page,true)}
+return {versions,setup,go,offline,reset,find,start,resume,discard,answer,view,render,repair,cancel,refresh:()=>page==='ibm'&&document.querySelector('.ag')?IBM.go('programacao'):page==='mr'?atualizar():go(page==='nova'?'painel':page,true)}
 })();
 
 const IBM=(()=>{
@@ -4415,16 +4426,16 @@ function viewLot(i){
 }
 function leaveLot(){activeLot='';draw();window.scrollTo(0,0)}
 
-function reset(){activeLot='';seq++;rows=[];shown=[];current=null;q={};pos=0;page='';root.classList.remove('ib')}
+function reset(){AgendaIBM.reset();activeLot='';seq++;rows=[];shown=[];current=null;q={};pos=0;page='';root.classList.remove('ib')}
 function nav(){
- $('menu').innerHTML=[['home','Monitoramento'],...(inspeciona()?[['new','+ Nova inspeção']]:[]),['photo','Relatório fotográfico'],['history','Histórico de inspeções'],['analysis','Análise de recorrências']].map(([k,t])=>`<button ${page===k?'aria-current="page"':''} onclick="IBM.go('${k}')">${t}</button>`).join('')
+ $('menu').innerHTML=[['home','Monitoramento'],['programacao','Programação'],...(inspeciona()?[['new','+ Nova inspeção']]:[]),['photo','Relatório fotográfico'],['history','Histórico de inspeções'],['analysis','Análise de recorrências']].map(([k,t])=>`<button ${page===k?'aria-current="page"':''} onclick="IBM.go('${k}')">${t}</button>`).join('')
 }
 async function open(u,p='home'){
  unit=u;root.classList.add('ib');page=p;nav();const t=++seq;root.innerHTML='<div class="painel">Carregando inspeções de motores…</div>';
  try{const data=await todas('ibm_itens?select='+fields+'&usina_id=eq.'+eu.usina_id+'&order=dia.desc,lote.asc,item.asc,id.asc');if(t!==seq)return;rows=data;draw()}
  catch(e){if(t===seq)root.innerHTML='<div class="painel">'+E(e.message)+' <button onclick="PV.go(\'ibm\')">Tentar novamente</button></div>'}
 }
-function go(p){if(!podeSair()||p==='new'&&!inspeciona())return;activeLot='';seq++;page=p;pos=0;q={};current=null;nav();if(p==='new')create();else open(unit,p)}
+function go(p){if(!podeSair()||p==='new'&&!inspeciona())return;AgendaIBM.reset();activeLot='';seq++;page=p;pos=0;q={};current=null;nav();if(p==='programacao')return AgendaIBM.abrir();if(p==='new')create();else open(unit,p)}
 function filters(){
  const select=(key,title,arr)=>`<label>${title}<select name="${key}">${opt(arr,q[key])}</select></label>`;
  return `<form class="painel ibFilter" onsubmit="IBM.filter(event)"><label>Frota<input name="frota" placeholder="Digite…" value="${E(q.frota)}"></label><label>Unidade<input disabled value="${E(unit)}"></label>
@@ -4567,6 +4578,72 @@ async function edit(i){
 }
 function back(){if(podeSair()){current=null;if(activeLot)viewLot(shown.findIndex(v=>v.lote===activeLot));else draw()}}
 return {viewLot,leaveLot,open,reset,go,move,edit,back,save,filter,printAll,fleet,spec,answer,dirty:()=>alterado=true}
+})();
+
+const AgendaIBM=(()=>{
+ const root=$('conteudo'),E=escapar;
+ let token=0,lista=[],cad=false,modo='',pag=0,visiveis=[];
+ const faixas=['Até 5 dias','6 a 10 dias','11 a 15 dias','16 a 25 dias','Acima de 25 dias'];
+ const tipos={P:'Preventiva',C:'Corretiva',D:'Preditiva',R:'Reforma'};
+ const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+ function reset(){token++;lista=[];visiveis=[]}
+ function grupo(d){return d==null?'sem':String([5,10,15,25].filter(n=>d>n).length)}
+ async function abrir(cadastro=false){
+  if(!eu||cadastro&&!admin())return;
+  reset();const id=token;cad=cadastro;modo=cad?'cad':'com';pag=0;
+  root.innerHTML='<section class="painel">Consultando frotas e ordens de serviço…</section>';
+  try{
+   const dados=await todas(cad?'ibm_cadastro?select=frota,descricao,tipo,especialidade,marca,modelo,placa,ano,tracao&usina_id=eq.'+eu.usina_id+'&order=frota.asc':'rpc/ibm_programacao?select=*&order=frota.asc');
+   if(token!==id||!eu||cad&&!admin())return;
+   lista=dados.map(x=>{
+    const dias=x.ultima?(Date.parse(x.fechamento)-Date.parse(x.ultima))/86400000:null;
+    return {...x,dias,grupo:grupo(dias),ordens:x.ordens||[]}
+   }).sort((a,b)=>(b.dias??-1)-(a.dias??-1)||a.frota.localeCompare(b.frota,'pt-BR',{numeric:true}));
+   const op=(list)=>[...new Set(list)].sort().map(t=>'<option>'+E(t)+'</option>').join('');
+   root.innerHTML=`<section class="ag"><div class="pvtitle"><div><small>${cad?'ADMINISTRAÇÃO':'INSPEÇÕES BÁSICAS DE MOTORES'}</small><h2>${cad?'Equipamentos':'IBM / Programação'}</h2></div><button onclick="PV.go('ibm')">← Voltar</button></div>
+   ${cad?`<p><strong>${lista.length} equipamentos</strong> · ${lista.filter(x=>x.tracao==='Esteiras').length} colhedoras de esteiras · Cadastro da planilha</p>`:lista.length?`<p>Abastecimentos de <b>${dataBR(lista[0].inicio)} a ${dataBR(lista[0].fechamento)}</b> · Dias desde o último abastecimento até o fechamento da planilha.</p>`:''}
+   <div id="agQuadros"></div>
+   <section class="painel"><div class="agFiltros">
+   <label>Pesquisar<input type="search" id="agBusca" placeholder="${cad?'Frota, descrição, marca ou placa':'Frota, veículo, O.S. ou problema'}" oninput="AgendaIBM.filtrar()"></label>
+   <label>Tipo de equipamento<select id="agTipo" onchange="AgendaIBM.filtrar()"><option value="">Todos</option>${op(lista.map(x=>x.tipo))}</select></label>
+   <label>Especialidade atual<select id="agEsp" onchange="AgendaIBM.filtrar()"><option value="">Todas</option>${op(lista.map(x=>x.especialidade))}</select></label>
+   ${cad?'':`<label>Status da O.S.<select id="agSit" onchange="AgendaIBM.filtrar()"><option value="">Todos</option>${op(lista.flatMap(x=>x.ordens.map(o=>o[1])))}</select></label><label>Manutenção<select id="agOS" onchange="AgendaIBM.filtrar()"><option value="">Todas</option><option value="sim">Com O.S.</option><option value="nao">Sem O.S.</option>${Object.entries(tipos).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select></label>`}
+   <button onclick="AgendaIBM.limpar()">Limpar</button></div>
+   <div id="agLista"></div></section></section>`;
+   render()
+  }catch(e){if(id===token)root.innerHTML='<section class="painel">'+E(e.message)+' <button onclick="AgendaIBM.abrir('+cad+')">Tentar novamente</button></section>'}
+ }
+ function os(x){
+  if(!x.ordens.length)return '<span class="ajuda">Sem O.S. na planilha</span>';
+  return x.ordens.map(([n,s,m,d,t])=>`<details class="agOrdem"><summary><b>O.S. ${E(n)}</b> · ${E(tipos[m]||m)} (${E(m)}) · Status ${E(s)} · ${dataBR(d)}<span>${E(t||'Sem descrição')}</span></summary><div>${E(t||'Sem descrição')}</div></details>`).join('')
+ }
+ function render(){
+  if(!$('agLista')||cad&&!admin())return;
+  const busca=norm($('agBusca').value.trim()),tipo=$('agTipo').value,esp=$('agEsp').value,m=$('agOS')?.value,sit=$('agSit')?.value;
+  const base=lista.filter(x=>(!tipo||x.tipo===tipo)&&(!esp||x.especialidade===esp)&&((!m&&!sit)||(m==='nao'?!sit&&!x.ordens.length:x.ordens.some(o=>(!m||m==='sim'||o[2]===m)&&(!sit||o[1]===sit))))&&(!busca||norm([x.frota,x.tipo,x.descricao,x.marca,x.modelo,x.placa,x.veiculo,x.ordens.flat().join(' ')].join(' ')).includes(busca)));
+  const inclui=(x,k)=>k==='cad'||(k==='com'?x.dias!=null:x.grupo===k);
+  const card=(k,label)=>`<button data-grupo="${k}" aria-pressed="${modo===k}" onclick="AgendaIBM.selecionar('${k}')"><strong>${base.filter(x=>inclui(x,k)).length}</strong>${label}</button>`;
+  if(!cad)$('agQuadros').innerHTML='<div class="agCards">'+card('com','Programação IBM')+faixas.map((s,i)=>card(String(i),s)).join('')+card('sem','Sem registro')+'</div><p class="ajuda">'+(modo==='sem'?'Fora da programação · Sem abastecimento no período. O último abastecimento anterior é desconhecido.':'Somente frotas cadastradas com abastecimento no período. Selecione um quadro para filtrar.')+' Abra a O.S. para ler o problema completo.</p>';
+  const result=base.filter(x=>inclui(x,modo)),max=Math.max(1,Math.ceil(result.length/25));
+  pag=Math.min(pag,max-1);visiveis=result.slice(25*pag,25*pag+25);
+  const head=cad?['Frota','Descrição','Tipo · Especialidade','Marca / Modelo','Placa','Ano','Tração']:['Frota / Veículo','Tipo · Especialidade','Último abastecimento','Dias sem abastecer','O.S. · Manutenção · Status · Problema',...(inspeciona()&&modo!=='sem'?['Ação']:[])];
+  $('agLista').innerHTML=`<div class="pvrow"><b>${result.length} frotas</b><div><button ${pag?'':'disabled'} onclick="AgendaIBM.mover(-1)">Anterior</button> ${pag+1} / ${max} <button ${pag+1<max?'':'disabled'} onclick="AgendaIBM.mover(1)">Próxima</button></div></div>`+tabela(head,visiveis.map((x,i)=>{
+   const tipo=E(x.tipo)+' · '+E(x.especialidade);
+   if(cad)return '<tr>'+[x.frota,x.descricao,x.tipo+' · '+x.especialidade,x.marca+' / '+x.modelo,x.placa,x.ano,x.tracao].map(v=>'<td>'+E(v||'—')+'</td>').join('')+'</tr>';
+   return `<tr><td><b>${E(x.frota)}</b><br>${E(x.veiculo)}</td><td>${tipo}</td><td>${x.ultima?dataBR(x.ultima)+'<br><small>'+x.quantidade+' registros</small>':'Sem registro'}</td><td><b class="agDias" data-grupo="${x.grupo}">${x.dias??'—'}</b></td><td>${os(x)}</td>${inspeciona()&&x.ultima?'<td><button class="agNova" onclick="AgendaIBM.iniciar('+i+')">Inspecionar</button></td>':''}</tr>`
+  }))
+ }
+ function iniciar(i){
+  const x=visiveis[i];if(!x?.ultima||!inspeciona()||cad)return;
+  IBM.go('new');const f=$('ibForm');if(!f)return;
+  f.elements.frota.value=x.frota;
+ for(const b of root.querySelectorAll('.pvtitle button,.ibActions button[type=button]'))b.onclick=()=>IBM.go('programacao');
+  const el=$('ibSpec'),op=[...el.options].find(o=>norm(o.value)===norm(x.tipo));
+  if(!op)el.add(new Option(x.tipo,x.tipo));
+  el.value=el.dataset.auto=op?.value||x.tipo;IBM.spec(el.value)
+ }
+ function filtrar(){pag=0;render()}
+ return {abrir,reset,iniciar,filtrar,mover:n=>{pag=Math.max(0,pag+n);render()},selecionar:k=>{modo=k;filtrar()},limpar:()=>{document.querySelectorAll('.agFiltros input,.agFiltros select').forEach(el=>el.value='');modo=cad?'cad':'com';filtrar()}}
 })();
 
 carregarCanavial(); login();
