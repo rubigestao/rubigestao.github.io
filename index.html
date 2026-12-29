@@ -934,7 +934,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.5.1 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 3.5.2 · Acessos · Supabase
 </footer>
 
 </div>
@@ -3528,14 +3528,51 @@ const admin=()=>eu?.perfil==="administrador";
 const inspeciona=()=>admin()||eu?.perfil==="tecnico";
 let equipe=[];
 const comunsMR=new Map();
+function permiteSenha(p){
+ return admin()&&p?.ativo&&p.id&&p.id!==eu.id&&p.usina_id===eu.usina_id&&['tecnico','consulta'].includes(p.perfil)
+}
 function acessos(){
  if(!admin()||!podeSair())return;
  sub("Acessos da usina");
- const permissoes={administrador:"Gerencia cadastros, parâmetros e planos. Consulta relatórios técnicos e simulações.",tecnico:"Registra inspeções. Consulta histórico técnico, PDFs, indicadores, equipamentos e plano da usina.",consulta:"Consulta histórico técnico, PDFs, indicadores, equipamentos e plano da usina."};
- $("conteudo").innerHTML+=`<section class="painel"><h3>Perfis cadastrados</h3>
- <p class="ajuda">A lista mostra as permissões do sistema nesta usina. O arquivo local usa o login da usina. O endereço privado tem controle de acesso separado. Clique em Atualizar para recarregar os cadastros.</p>
- ${tabela(["Nome","Usuário","Perfil","Situação","Permissões"],equipe.map(p=>"<tr>"+[p.nome,p.usuario,p.perfil,p.ativo?"Ativo":"Inativo",p.ativo?permissoes[p.perfil]:"Acesso bloqueado"].map(v=>"<td>"+escapar(v)+"</td>").join("")+"</tr>"))}</section>`
-
+ const permissoes={administrador:"Gerencia cadastros, acessos, parâmetros e planos.",tecnico:"Registra inspeções e consulta relatórios, indicadores, equipamentos e planos.",consulta:"Consulta inspeções, relatórios, indicadores, equipamentos e planos."};
+ $("conteudo").innerHTML+=`<section class="painel"><h3>Perfis cadastrados · ${escapar(empresaNome)}</h3>
+ <p class="ajuda">${equipe.some(permiteSenha)?'Você pode alterar a senha de técnicos e usuários de consulta ativos desta empresa.':'Não há contas de técnico ou consulta ativas nesta empresa.'}</p>
+ <p id="avisoSenha" role="status" style="color:#087355;font-weight:700"></p>
+ ${tabela(["Nome","Usuário","Perfil","Situação","Ação","Permissões"],equipe.map((p,i)=>"<tr>"+[p.nome,p.usuario,p.perfil,p.ativo?"Ativo":"Inativo"].map(v=>"<td>"+escapar(v)+"</td>").join("")+'<td>'+(permiteSenha(p)?'<button style="white-space:nowrap" onclick="editarSenha('+i+')">Alterar senha</button>':'—')+'</td><td>'+escapar(p.ativo?permissoes[p.perfil]:"Acesso bloqueado")+"</td></tr>"))}</section>`
+}
+function editarSenha(i){
+ const alvo=equipe[i];
+ if(ocupado||!permiteSenha(alvo))return;
+ $('avisoSenha').textContent='';
+ const d=document.createElement('dialog');
+ d.setAttribute('aria-labelledby','tituloSenha');
+ d.innerHTML=`<form autocomplete="off"><h2 id="tituloSenha" style="margin:0">Alterar senha</h2>
+ <p><strong>${escapar(alvo.nome)}</strong><br>${escapar(alvo.usuario)} · ${escapar(empresaNome)}</p>
+ <label>Nova senha<input name="nova" type="password" autocomplete="new-password" required minlength="10" maxlength="72" autofocus></label>
+ <p class="ajuda">Use pelo menos 10 caracteres. A nova senha substituirá a atual ao salvar.</p>
+ <label>Confirmar nova senha<input name="repetir" type="password" autocomplete="new-password" required minlength="10" maxlength="72"></label>
+ <p role="alert" style="color:#ad1636"></p><div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap"><button type="button" style="background:#536379">Cancelar</button><button type="submit" style="background:#08755f">Salvar senha</button></div></form>`;
+ document.body.append(d);
+ const f=d.querySelector('form'),msg=d.querySelector('[role=alert]'),{nova,repetir}=f.elements;
+ d.oncancel=e=>{if(ocupado)e.preventDefault()};
+ d.onclose=()=>{f.reset();d.remove()};
+ f.querySelector('[type=button]').onclick=()=>d.close();
+ f.onsubmit=async e=>{
+  e.preventDefault();
+  if(ocupado||!permiteSenha(alvo))return;
+  if(nova.value.trim().length<10||new TextEncoder().encode(nova.value).length>72){msg.textContent='Use pelo menos 10 caracteres e no máximo 72 bytes.';nova.focus();return}
+  if(nova.value!==repetir.value){msg.textContent='As senhas não coincidem.';repetir.focus();return}
+  ocupado=true;msg.textContent='';f.inert=true;
+  const btn=f.querySelector('[type=submit]');btn.textContent='Salvando…';
+  try{
+   if(sessao.expires_at<Date.now()/1000+60)sessao=await auth("refresh_token",{refresh_token:sessao.refresh_token});
+   const resposta=await enviar('/functions/v1/alterar-senha-equipe',{method:'POST',headers:{apikey:chave,Authorization:'Bearer '+sessao.access_token,'Content-Type':'application/json'},body:JSON.stringify({alvo:alvo.id,unidade:eu.usina_id,senha:nova.value})});
+   if(!resposta?.ok)throw Error('Não foi possível confirmar a alteração.');
+   d.close();$('avisoSenha').textContent='Senha de '+alvo.usuario+' alterada. Use a nova senha no próximo acesso.'
+  }catch(err){msg.textContent=err.message}
+  finally{f.reset();f.inert=false;btn.textContent='Salvar senha';ocupado=false}
+ };
+ d.showModal()
 }
 const listaEq=()=>Object.values(equipamentos);
 
@@ -3544,7 +3581,7 @@ function marcaEmpresa(nome){
  empresaNome=nome;
  document.querySelector('.marca h1').textContent=nome;
  document.title=nome+' | Gestão de Frota';
- document.querySelector('footer').textContent=nome+' · Gestão de Frota · Versão 3.5.1 · Acessos · Supabase';
+ document.querySelector('footer').textContent=nome+' · Gestão de Frota · Versão 3.5.2 · Acessos · Supabase';
 }
 async function trocarEmpresa(el){
  const destino=empresas.find(x=>x.id===el.value);
@@ -3610,6 +3647,8 @@ async function enviar(url,options){
  catch(e){console.log(e.message);throw Error("Conexão indisponível. Confira a internet e o projeto. Atualize os dados antes de repetir uma gravação.")}
  const data=await r.json().catch(()=>null);
  if(!r.ok){
+  if(url.includes('alterar-senha-equipe')&&r.status===422)throw Error('Senha recusada. Escolha outra senha mais forte e diferente da anterior.');
+  if(url.includes('alterar-senha-equipe')&&r.status===403)throw Error('Confira a empresa, o perfil e a situação do usuário.');
   if(data?.code==="23503")throw Error("Há um vínculo com outro registro. Confira o plano de manutenção.");
   if(data?.code==="23514")throw Error("Confira os valores e as referências técnicas. Para roda motriz, selecione sem referência.");
   if(data?.code==="P0001")throw Error(data.message);
@@ -3660,7 +3699,7 @@ async function sincronizar(){
  const eqs=await todas("equipamentos"+q+"&order=frota.asc");
  const tarefas=await todas("plano_manutencao"+q+"&order=data_prevista.asc.nullslast,id.asc");
  const ins=await todas("inspecoes"+q+"&order=data_inspecao.asc,horimetro.asc,id.asc");
- equipe=p.perfil==="administrador"?await todas("perfis?select=nome,usuario,perfil,ativo&usina_id=eq."+p.usina_id+"&order=nome.asc"):[];
+ equipe=p.perfil==="administrador"?await todas("perfis?select=id,usina_id,nome,usuario,perfil,ativo&usina_id=eq."+p.usina_id+"&order=nome.asc"):[];
  const nomes=[p];
  const porId=new Map(eqs.map(e=>[e.id,e.frota])),ant=new Map();
  const catalogo=Object.create(null);
