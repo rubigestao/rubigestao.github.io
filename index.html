@@ -921,7 +921,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.4.1 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 3.4.2 · Acessos · Supabase
 </footer>
 
 </div>
@@ -4737,8 +4737,8 @@ const AgendaIBM=(()=>{
    <label>Pesquisar<input type="search" id="agBusca" placeholder="${cad?'Frota, descrição, marca ou placa':'Frota, veículo, O.S. ou problema'}" oninput="AgendaIBM.filtrar()"></label>
    <label>Tipo de equipamento<select id="agTipo" onchange="AgendaIBM.filtrar()"><option value="">Todos</option>${op(lista.map(x=>x.tipo))}</select></label>
    <label>Modelo<select id="agModelo" onchange="AgendaIBM.filtrar()"><option value="">Todos</option>${op(lista.map(x=>x.modelo).filter(Boolean).sort())}</select></label>
-   <label>Especialidade atual<select id="agEsp" onchange="AgendaIBM.filtrar()"><option value="">Todas</option>${op(lista.map(x=>x.especialidade))}</select></label>
-   ${cad?'':`<label>Dias sem abastecer<select id="agDias" onchange="AgendaIBM.filtrar()"><option value="">Todos</option>${faixas.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')}<option value="sem">Sem registro</option></select></label><label>Status da O.S.<select id="agSit" onchange="AgendaIBM.filtrar()"><option value="">Todos</option>${op(lista.flatMap(x=>x.ordens.map(o=>o[1])))}</select></label><label>Manutenção<select id="agOS" onchange="AgendaIBM.filtrar()"><option value="">Todas</option><option value="sim">Com O.S.</option><option value="nao">Sem O.S.</option>${Object.entries(tipos).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select></label>`}
+   ${cad?`<label>Especialidade atual<select id="agEsp" onchange="AgendaIBM.filtrar()"><option value="">Todas</option>${op(lista.map(x=>x.especialidade))}</select></label>`:''}
+   ${cad?'':`<label>Dias sem abastecer<select id="agDias" onchange="AgendaIBM.filtrar()"><option value="">Todos</option>${faixas.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')}<option value="sem">Sem registro</option></select></label><label>Manutenção<select id="agOS" onchange="AgendaIBM.filtrar()"><option value="">Todas</option><option value="sim">Com O.S.</option><option value="nao">Sem O.S.</option>${Object.entries(tipos).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select></label>`}
    <button onclick="AgendaIBM.limpar()">Limpar</button></div>
    <div id="agSaida" class="pvrow"></div><div id="agLista"></div></section></section>`;
    montarImportacao(id);render()
@@ -4837,8 +4837,8 @@ const AgendaIBM=(()=>{
 
  function render(){
   if(!$('agLista')||cad&&!admin())return;
-  const busca=norm($('agBusca').value.trim()),tipo=$('agTipo').value,esp=$('agEsp').value,m=$('agOS')?.value,sit=$('agSit')?.value;
-  const faixa=$("agDias")?.value;const modelo=$('agModelo').value;const base=lista.filter(x=>(!modelo||modelo===x.modelo)&&(!faixa||faixa===x.grupo)&&(!tipo||x.tipo===tipo)&&(!esp||x.especialidade===esp)&&((!m&&!sit)||(m==='nao'?!sit&&!x.ordens.length:x.ordens.some(o=>(!m||m==='sim'||o[2]===m)&&(!sit||o[1]===sit))))&&(!busca||norm([x.frota,x.tipo,x.descricao,x.marca,x.modelo,x.placa,x.veiculo,x.ordens.flat().join(' ')].join(' ')).includes(busca)));
+  const busca=norm($('agBusca').value.trim()),tipo=$('agTipo').value,esp=$('agEsp')?.value,m=$('agOS')?.value;
+  const faixa=$("agDias")?.value;const modelo=$('agModelo').value;const base=lista.filter(x=>(!modelo||modelo===x.modelo)&&(!faixa||faixa===x.grupo)&&(!tipo||x.tipo===tipo)&&(!esp||x.especialidade===esp)&&(!m||(m==='nao'?!x.ordens.length:x.ordens.some(o=>m==='sim'||o[2]===m)))&&(!busca||norm([x.frota,x.tipo,x.descricao,x.marca,x.modelo,x.placa,x.veiculo,x.ordens.flat().join(' ')].join(' ')).includes(busca)));
   const inclui=(x,k)=>k==='alerta'?x.alerta:k==='sem'?admin()&&x.grupoFila==='sem':k==='ciclo'?x.ciclo:k==='cad'||x.grupoFila===k;
   const card=(k,label)=>`<button data-grupo="${k}" aria-pressed="${modo===k}" onclick="AgendaIBM.selecionar('${k}')"><strong>${base.filter(x=>inclui(x,k)).length}</strong>${label}</button>`;
   if(!cad)$('agQuadros').innerHTML='<div class="agCards">'+card('com','Programação IBM')+card('alerta','Atenção e alertas')+card('os','Abastecimento com O.S. aberta')+card('ciclo','Inspecionados em ciclo')+(admin()?card('sem','Equipamentos sem atividade'):'')+'</div><p class="ajuda">'+({com:'Inspeção a cada 30 dias, 500 h ou 14.000 km, o que ocorrer primeiro. Abastecimento nos últimos 7 dias com O.S. ou 14 dias sem O.S.',sem:'Sem abastecimento ou há mais de 14 dias. Abastecidos com ordem aberta há mais de 7 dias ficam no quadro de O.S.',os:'O.S. aberta e último abastecimento há mais de 7 dias. Ordem crescente de dias sem abastecer.',ciclo:'Do 1º ao 24º dia após a inspeção, com menos de 400 h ou 10.000 km. Sem leitura válida, vale o prazo em dias.',alerta:'A partir de 25 dias, 400 h ou 10.000 km, inclusive com O.S. aberta ou sem atividade. Inspeções devidas aparecem primeiro.'})[modo]+'</p>';
