@@ -921,7 +921,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.4.2 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 3.4.3 · Acessos · Supabase
 </footer>
 
 </div>
@@ -4845,7 +4845,7 @@ const AgendaIBM=(()=>{
   const result=base.filter(x=>inclui(x,modo));
   if(['alerta','ciclo'].includes(modo))result.sort((a,b)=>b.risco-a.risco);
   if(cad)result.sort((a,b)=>a.modelo.localeCompare(b.modelo,'pt-BR',{numeric:true})||a.frota.localeCompare(b.frota));
-  if(modo==='os')result.sort((a,b)=>a.dias-b.dias||a.frota.localeCompare(b.frota,'pt-BR',{numeric:true}));
+  if(modo==='com'||modo==='os')result.sort((a,b)=>a.dias-b.dias||a.frota.localeCompare(b.frota,'pt-BR',{numeric:true}));
   const saida=$('agSaida');
   saida.replaceChildren();
   if(['com','os','alerta','ciclo'].includes(modo)){
