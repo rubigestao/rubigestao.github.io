@@ -934,7 +934,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.5.2 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 3.5.3 · Acessos · Supabase
 </footer>
 
 </div>
@@ -3581,7 +3581,7 @@ function marcaEmpresa(nome){
  empresaNome=nome;
  document.querySelector('.marca h1').textContent=nome;
  document.title=nome+' | Gestão de Frota';
- document.querySelector('footer').textContent=nome+' · Gestão de Frota · Versão 3.5.2 · Acessos · Supabase';
+ document.querySelector('footer').textContent=nome+' · Gestão de Frota · Versão 3.5.3 · Acessos · Supabase';
 }
 async function trocarEmpresa(el){
  const destino=empresas.find(x=>x.id===el.value);
@@ -4627,7 +4627,7 @@ function fleet(f){
  med.textContent='Horímetro / Odômetro (h ou km)';
  if(/^\d+$/.test(f))esperaMed=setTimeout(async()=>{
   try{
-   const [r]=await api('rpc/ibm_ciclo?select=frota,unidade_medidor&frota=eq.'+encodeURIComponent(f));
+   const [r]=await api('rpc/ibm_ciclo_unidade?select=frota,unidade_medidor&frota=eq.'+encodeURIComponent(f));
    if(med.isConnected&&med.closest('form').elements.frota.value===f&&r?.frota===f&&r.unidade_medidor)med.textContent=r.unidade_medidor==='K'?'Odômetro (km)':'Horímetro (h)'
   }catch{}
  },200);
@@ -4755,7 +4755,7 @@ async function lerBaseIBM(file){
  }
  const eq=await rows('EQUIPAMENTOS',['A','B','D','AO','G','I','K','P','W']),ab=await rows('ABASTECIMENTO',['A','B','C','E','F','H','G','I','D','J','K','L','M','N','O','P']),os=await rows('OS',['A','B','N','C','AA','E','AG','AJ']);
  const pos=(rs,h)=>{const i=rs.findIndex(r=>h.every((v,j)=>norm(r[j])===v));if(i<0)fail('Colunas incompatíveis com o modelo da base. Confira '+h[0]);return i+1};
- const map=new Map(),fora=new Set();
+ const map=new Map(),fora=new Set(),externas=new Map();
  for(const r of eq.slice(pos(eq,['VEICULO','DESCRICAOVEICULO','DESCRICAO','ESPECIALIDADEATUAL']))){
   if(!r[0])continue;
   if(!/^\d+$/.test(r[0])||!r[1]||!r[2]||map.has(r[0]))fail('Cadastro inválido ou frota repetida em Equipamentos · '+r[0]);
@@ -4774,9 +4774,10 @@ async function lerBaseIBM(file){
   if(norm(r[0])==='VEICULO'){frota=r[1];if(!/^\d+$/.test(frota))fail('Confira o código do veículo na aba ABASTECIMENTO · '+frota);if(map.has(frota))map.get(frota)[11]=r[2]||'';continue}
   if(!frota||!r[2]||!(Number(r[3])>0)||norm(r[2]).startsWith('SUBTOTAL')||norm(r[2]).startsWith('TOTAL'))continue;
   const dia=date(r[2]);if(dia<de||dia>ate)fail('Data de abastecimento fora do período · '+frota);
-  if(map.has(frota)){const x=map.get(frota),raw=r[medidor]||'',v=Number(raw.includes(',')?raw.replaceAll('.','').replace(',','.'):raw);
-   x[9].push(dia);qtd++;
-   if(Number.isFinite(v)&&v>0)x[13].push([dia,v])}else fora.add(frota)
+  if(!map.has(frota)&&!externas.has(frota))externas.set(frota,{frota,datas:[],leituras:[]});
+  {const ext=externas.get(frota),x=map.get(frota)||{9:ext.datas,13:ext.leituras},raw=r[medidor]||'',v=Number(raw.includes(',')?raw.replaceAll('.','').replace(',','.'):raw);
+   x[9].push(dia);if(ext)fora.add(frota);else qtd++;
+   if(Number.isFinite(v)&&v>0)x[13].push([dia,v])}
  }
  for(const r of os.slice(pos(os,['NROOS','STATUS','MANUTENCAO','DATA','DESCRICAODOPROBLEMA','VEICULO','DATALIBERACAO','DATADECANCELAMENTO']))){
   if(!r[0]||!map.has(r[5])||r[6]||r[7]||['C','F','L','CANCELADA','FECHADA','LIBERADA'].includes(norm(r[1])))continue;
@@ -4787,7 +4788,7 @@ async function lerBaseIBM(file){
   if(abertura<de)foraPeriodo++;else ordens++
  }
  const dados=[...map.values()];for(const x of dados){x[9].sort();x[10].sort((a,b)=>b[3].localeCompare(a[3])||b[0].localeCompare(a[0]))}
- return {de,ate,dados,qtd,ordens,foraPeriodo,fora:fora.size}
+ return {de,ate,dados,qtd,ordens,foraPeriodo,fora:fora.size,externas:[...externas.values()]}
 }
 
 const AgendaIBM=(()=>{
@@ -4809,7 +4810,16 @@ const AgendaIBM=(()=>{
     if(r.ate<lista[0].fechamento||r.ate>lista[0].hoje)throw Error('O fechamento precisa estar entre a última carga e hoje.');
     const f=new Set(r.dados.map(x=>x[0])),ausentes=lista.filter(x=>!f.has(x.frota)).length;
     if(ausentes===lista.length)throw Error('Nenhuma frota corresponde a '+empresaNome+'. Confira a empresa selecionada.');
-    msg.textContent=empresaNome+' · Prévia · '+dataBR(r.de)+' a '+dataBR(r.ate)+' · '+f.size+' equipamentos · '+r.qtd+' abastecimentos · '+r.ordens+' O.S. abertas no período · '+r.foraPeriodo+' O.S. fora do período · '+r.fora+' frotas com abastecimento fora do cadastro. '+ausentes+' equipamentos ausentes serão arquivados. Confira o período e clique em Confirmar atualização para substituir a relação de O.S. abertas. As inspeções serão mantidas.';
+    const origens=new Map();
+    for(let i=0;i<r.externas.length;i+=400){
+     const res=await api('rpc/ibm_origens','POST',{frotas:r.externas.slice(i,i+400).map(x=>x.frota)});
+     if(id!==token||n!==seq)return;
+     for(const x of res)origens.set(x.frota,x.origem)
+    }
+    r.externas=r.externas.filter(x=>origens.has(x.frota));
+    for(const x of r.externas){r.qtd+=x.datas.length;}
+    const resumo=[...new Set(origens.values())].map(o=>o+' ('+r.externas.filter(x=>origens.get(x.frota)===o).length+')').join(', ');
+    msg.textContent=empresaNome+' · Prévia · '+dataBR(r.de)+' a '+dataBR(r.ate)+' · '+f.size+' equipamentos · '+r.qtd+' abastecimentos · '+r.ordens+' O.S. abertas no período · '+r.foraPeriodo+' O.S. fora do período · '+r.externas.length+' frotas com abastecimento contabilizado nas respectivas empresas de cadastro '+resumo+' · '+(r.fora-r.externas.length)+' sem origem identificada. '+ausentes+' equipamentos ausentes serão arquivados. Confira o período e clique em Confirmar atualização para substituir a relação de O.S. abertas. As inspeções serão mantidas.';
     lote=r;salvar.disabled=false
    }catch(e){if(n===seq)msg.textContent=e.message}
   };
@@ -4817,7 +4827,7 @@ const AgendaIBM=(()=>{
    if(!lote||id!==token||!admin()||ocupado||!confirm('Confirmar a atualização da base de '+empresaNome+'?\n'+msg.textContent.split('Confira o período')[0]))return;
    const {dados,de,ate}=lote;ocupado=true;input.disabled=salvar.disabled=true;msg.textContent='Atualizando…';
    try{
-    const [r]=await api('rpc/ibm_atualizar_base','POST',{dados,de,ate,versao:lista[0].revisao});
+    const [r]=await api('rpc/ibm_importar_unidade','POST',{dados,de,ate,externas:lote.externas,versao:lista[0].revisao});
     if(r?.total!==dados.length)throw Error('Atualize a tela para verificar a carga.');
     if(id!==token)return;
     await abrir(cad);
@@ -4845,13 +4855,13 @@ const AgendaIBM=(()=>{
   reset();const id=token;cad=cadastro;modo=cad?'cad':'com';pag=0;
   root.innerHTML='<section class="painel">Consultando frotas e ordens de serviço…</section>';
   try{
-   const dados=await todas(cad?'ibm_cadastro?select=frota,descricao,tipo,especialidade,marca,modelo,placa,ano,tracao,fechamento,revisao&vigente=eq.true&usina_id=eq.'+eu.usina_id+'&order=frota.asc':'rpc/ibm_ciclo?select=*&order=frota.asc');
+   const dados=await todas(cad?'ibm_cadastro?select=frota,descricao,tipo,especialidade,marca,modelo,placa,ano,tracao,fechamento,revisao&vigente=eq.true&usina_id=eq.'+eu.usina_id+'&order=frota.asc':'rpc/ibm_ciclo_unidade?select=*&order=frota.asc');
    if(token!==id||!eu||cad&&!admin())return;
    lista=dados.map(x=>cad?{...x,hoje:new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}),ordens:[]}:situacao(x)).sort((a,b)=>(b.dias??-1)-(a.dias??-1)||a.frota.localeCompare(b.frota,'pt-BR',{numeric:true}));
    const op=(list)=>[...new Set(list)].sort().map(t=>'<option>'+E(t)+'</option>').join('');
    root.innerHTML=`<section class="ag"><div class="pvtitle"><div><small>${cad?'ADMINISTRAÇÃO':'INSPEÇÕES BÁSICAS DE MOTORES'}</small><h2>${cad?'Equipamentos':'IBM / Programação'}</h2></div><button onclick="PV.go('ibm')">← Voltar</button></div>
-   ${cad?`<p><strong>${lista.length} equipamentos</strong> · ${lista.filter(x=>x.tracao==='Esteiras').length} colhedoras de esteiras · Cadastro da planilha</p>`:lista.length&&!lista[0].fechamento?`<p><strong>${E(empresaNome)} · ${lista.length} equipamentos cadastrados.</strong> Aguardando a primeira atualização de abastecimentos e O.S. pelo Excel.</p>`:lista.length?`<p>Hoje <b>${dataBR(lista[0].hoje)}</b> · Período das O.S. ${dataBR(lista[0].inicio)} a ${dataBR(lista[0].fechamento)} ${lista[0].hoje>lista[0].fechamento?"· Atualização pendente":""} · Use <b>+ Nova inspeção</b> para registrar o checklist.</p>`:''}
-   ${admin()&&lista.length?`<details class="painel" id="agExcel"><summary>Atualizar base pelo Excel</summary><p><b>${E(empresaNome)}</b> · Selecione a planilha desta empresa com as abas EQUIPAMENTOS, ABASTECIMENTO e O.S. A programação considera apenas O.S. abertas com data dentro do período de abastecimento, incluindo o primeiro e o último dia. Após selecionar o arquivo, confira as datas e clique em Confirmar atualização. O sistema mantém abastecimentos anteriores ao período importado.</p><input id="agArquivo" type="file" accept=".xlsx"><p role="status" id="agMensagem"></p><button id="agAplicar" disabled>Confirmar atualização</button></details>`:''}
+   ${cad?`<p><strong>${lista.length} equipamentos</strong> · ${lista.filter(x=>x.tracao==='Esteiras').length} colhedoras de esteiras · Cadastro da planilha</p>`:lista.length&&!lista[0].fechamento?`<p><strong>${E(empresaNome)} · ${lista.length} equipamentos cadastrados.</strong> Aguardando a primeira atualização local pelo Excel. Abastecimentos em outras unidades já são considerados.</p>`:lista.length?`<p>Hoje <b>${dataBR(lista[0].hoje)}</b> · Período das O.S. ${dataBR(lista[0].inicio)} a ${dataBR(lista[0].fechamento)} ${lista[0].hoje>lista[0].fechamento?"· Atualização pendente":""} · Use <b>+ Nova inspeção</b> para registrar o checklist.</p>`:''}
+   ${admin()&&lista.length?`<details class="painel" id="agExcel"><summary>Atualizar base pelo Excel</summary><p><b>${E(empresaNome)}</b> · Selecione a planilha desta empresa com as abas EQUIPAMENTOS, ABASTECIMENTO e O.S. A programação considera apenas O.S. abertas com data dentro do período de abastecimento, incluindo o primeiro e o último dia. Após selecionar o arquivo, confira as datas e clique em Confirmar atualização. O abastecimento conta na programação da empresa onde a frota está cadastrada. O aviso indica a unidade do último abastecimento externo.</p><input id="agArquivo" type="file" accept=".xlsx"><p role="status" id="agMensagem"></p><button id="agAplicar" disabled>Confirmar atualização</button></details>`:''}
    <div id="agQuadros"></div>
    <section class="painel"><div class="agFiltros">
    <label>Pesquisar<input type="search" id="agBusca" placeholder="${cad?'Frota, descrição, marca ou placa':'Frota, veículo, O.S. ou problema'}" oninput="AgendaIBM.filtrar()"></label>
@@ -4915,7 +4925,7 @@ const AgendaIBM=(()=>{
   novaPagina();
   linhas.forEach((r,k)=>{
    const ordens=r.ordens.map(([n,s,m,d,t])=>'O.S. '+n+' · '+(tipos[m]||m)+' ('+m+') · Status '+s+' · '+dataBR(d)+'\n'+(t||'Sem descrição')).join('\n');
-   const cel=[r.frota+'\n'+r.veiculo,r.modelo||'—',(r.ultima?dataBR(r.ultima):'Sem registro')+'\n'+r.quantidade+' reg.',r.dias==null?'—':r.dias+' d',r.obs+'\n'+(r.inspecao?'Inspeção '+dataBR(r.inspecao)+' · '+r.apos+' d · '+r.rodado:'Sem checklist'),ordens||'-'].map((v,i)=>quebra(v,cols[i]-14));
+   const cel=[r.frota+'\n'+(r.abastecido_em?'Abastecimento na '+r.abastecido_em+'\n':'')+r.veiculo,r.modelo||'—',(r.ultima?dataBR(r.ultima):'Sem registro')+'\n'+r.quantidade+' reg.',r.dias==null?'—':r.dias+' d',r.obs+'\n'+(r.inspecao?'Inspeção '+dataBR(r.inspecao)+' · '+r.apos+' d · '+r.rodado:'Sem checklist'),ordens||'-'].map((v,i)=>quebra(v,cols[i]-14));
    const total=Math.max(...cel.map(c=>c.length));let ini=0;
    if(y+total*11+11>554&&y>top)novaPagina();
    while(ini<total){
@@ -4958,7 +4968,7 @@ const AgendaIBM=(()=>{
  function render(){
   if(!$('agLista')||cad&&!admin())return;
   const busca=norm($('agBusca').value.trim()),tipo=$('agTipo').value,esp=$('agEsp')?.value,m=$('agOS')?.value;
-  const faixa=$("agDias")?.value;const modelo=$('agModelo').value;const base=lista.filter(x=>(!modelo||modelo===x.modelo)&&(!faixa||faixa===x.grupo)&&(!tipo||x.tipo===tipo)&&(!esp||x.especialidade===esp)&&(!m||(m==='nao'?!x.ordens.length:x.ordens.some(o=>m==='sim'||o[2]===m)))&&(!busca||norm([x.frota,x.tipo,x.descricao,x.marca,x.modelo,x.placa,x.veiculo,x.ordens.flat().join(' ')].join(' ')).includes(busca)));
+  const faixa=$("agDias")?.value;const modelo=$('agModelo').value;const base=lista.filter(x=>(!modelo||modelo===x.modelo)&&(!faixa||faixa===x.grupo)&&(!tipo||x.tipo===tipo)&&(!esp||x.especialidade===esp)&&(!m||(m==='nao'?!x.ordens.length:x.ordens.some(o=>m==='sim'||o[2]===m)))&&(!busca||norm([x.frota,x.tipo,x.descricao,x.marca,x.modelo,x.placa,x.veiculo,x.abastecido_em,x.ordens.flat().join(' ')].join(' ')).includes(busca)));
   const inclui=(x,k)=>k==='alerta'?x.alerta:k==='sem'?admin()&&x.grupoFila==='sem':k==='ciclo'?x.ciclo:k==='cad'||x.grupoFila===k;
   const card=(k,label)=>`<button data-grupo="${k}" aria-pressed="${modo===k}" onclick="AgendaIBM.selecionar('${k}')"><strong>${base.filter(x=>inclui(x,k)).length}</strong>${label}</button>`;
   if(!cad)$('agQuadros').innerHTML='<div class="agCards">'+card('com','Programação IBM')+card('alerta','Atenção e alertas')+card('os','Abastecimento com O.S. aberta')+card('ciclo','Inspecionados em ciclo')+(admin()?card('sem','Equipamentos sem atividade'):'')+'</div><p class="ajuda">'+({com:'Inspeção a cada 30 dias, 500 h ou 14.000 km, o que ocorrer primeiro. Abastecimento nos últimos 7 dias com O.S. ou 14 dias sem O.S.',sem:'Sem abastecimento ou há mais de 14 dias. Abastecidos com ordem aberta há mais de 7 dias ficam no quadro de O.S.',os:'O.S. aberta e último abastecimento há mais de 7 dias. Ordem crescente de dias sem abastecer.',ciclo:'Do 1º ao 24º dia após a inspeção, com menos de 400 h ou 10.000 km. Sem leitura válida, vale o prazo em dias.',alerta:'A partir de 25 dias, 400 h ou 10.000 km, inclusive com O.S. aberta ou sem atividade. Inspeções devidas aparecem primeiro.'})[modo]+'</p>';
@@ -4979,7 +4989,7 @@ const AgendaIBM=(()=>{
   $('agLista').innerHTML=tabela(head,visiveis.map((x,i)=>{
    const modelo=E(x.modelo||'—');
    if(cad)return '<tr>'+[x.frota,x.descricao,x.modelo,x.marca,x.tipo+' · '+x.especialidade,x.placa,x.ano,x.tracao].map(v=>'<td>'+E(v||'—')+'</td>').join('')+'</tr>';
-   return `<tr><td><b>${E(x.frota)}</b><br>${E(x.veiculo)}</td><td>${modelo}</td><td>${x.ultima?dataBR(x.ultima)+'<br><small>'+x.quantidade+' registros</small>':'Sem registro'}</td><td><b class="agDias" data-grupo="${x.grupo}">${x.dias==null?'Sem registro':x.dias+' d'}</b><small style="display:block">${faixas[x.grupo]||''}</small></td><td>${x.apos??'—'}</td><td><b>${x.inspecao?x.rodado:'—'}</b>${x.data_leitura&&x.data_leitura!==x.ultima?'<br>Leitura de '+dataBR(x.data_leitura):''}</td><td><b class="${x.vencido?'agDevida':x.alerta?'agAviso':''}">${x.obs}</b><br><small>${x.inspecao?'Última inspeção '+dataBR(x.inspecao)+(x.ciclo?'<br>Limite por data '+dataBR(x.prazo):''):'Sem checklist'}</small></td><td>${os(x)}</td></tr>`
+   return `<tr><td><b>${E(x.frota)}</b>${x.abastecido_em?'<span style="display:block;width:fit-content;margin:4px 0;padding:4px 6px;border:1px solid #d5ac36;border-radius:5px;background:#fff5ce;color:#604200;font-size:12px;font-weight:700">⚠ Abastecimento na '+E(x.abastecido_em)+'</span>':'<br>'}${E(x.veiculo)}</td><td>${modelo}</td><td>${x.ultima?dataBR(x.ultima)+'<br><small>'+x.quantidade+' registros</small>':'Sem registro'}</td><td><b class="agDias" data-grupo="${x.grupo}">${x.dias==null?'Sem registro':x.dias+' d'}</b><small style="display:block">${faixas[x.grupo]||''}</small></td><td>${x.apos??'—'}</td><td><b>${x.inspecao?x.rodado:'—'}</b>${x.data_leitura&&x.data_leitura!==x.ultima?'<br>Leitura de '+dataBR(x.data_leitura):''}</td><td><b class="${x.vencido?'agDevida':x.alerta?'agAviso':''}">${x.obs}</b><br><small>${x.inspecao?'Última inspeção '+dataBR(x.inspecao)+(x.ciclo?'<br>Limite por data '+dataBR(x.prazo):''):'Sem checklist'}</small></td><td>${os(x)}</td></tr>`
   }))+`<div class="pvrow"><b>${result.length} ${result.length===1?'frota':'frotas'}</b><div><button ${pag?'':'disabled'} onclick="AgendaIBM.mover(-1)">Anterior</button> ${pag+1} / ${max} <button ${pag+1<max?'':'disabled'} onclick="AgendaIBM.mover(1)">Próxima</button></div></div>`
  }
  function filtrar(){pag=0;render()}
