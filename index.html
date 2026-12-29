@@ -774,12 +774,12 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 #menu button[aria-current="page"]{background:#123e76;box-shadow:inset 0 -3px #8ebcff}
 .pvcheck h4,.pvrow>span{display:flex;align-items:baseline;gap:10px}
 .pvcheck h4::before,.pvrow>span::before{content:"";display:inline-block;background:#10151c;flex:none;width:9px;height:12px;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);border-radius:1px}
-.pvrow.pvfail{border:2px solid #d92036;border-radius:7px;background:#fff6f6;padding:10px 14px;margin:3px 0}
-.pvrow .pvdef{background:transparent;padding:3px 0;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
-.pvdef label{min-width:0}
+.pvrow.pvfail{border:0;margin:3px 0}
+.pvrow .pvdef{background:#fff5f5;border:1px dashed #ed4252;border-radius:7px;padding:14px 12px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.8fr);gap:10px 14px}
+.pvdef label{min-width:0;color:#cf2136}
 .pvdef label:last-child{grid-column:1/-1}
 .pvdef label:first-child{color:#ac1731}
-.pvdef select,.pvdef input{background:white;width:100%;color:#182940}
+.pvdef select,.pvdef textarea{background:white;width:100%;color:#182940}
 @media(max-width:720px){.pvrow .pvdef{grid-template-columns:1fr}}
 #pvchoose{width:min(650px,94%);max-height:92vh}
 #pvchoose .pvtiles{grid-template-columns:repeat(3,1fr)}
@@ -818,6 +818,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 @media(max-width:550px){#pvchoose .pvtiles{grid-template-columns:1fr;gap:8px}#pvchoose .pvtiles button{flex-direction:row;min-height:68px;font-size:15px;padding:7px}.dring{flex-direction:column}.dring>div:last-child{width:100%}}
 @media print{.dprint{display:block;margin-bottom:12px}.dpanels,.dgrid{grid-template-columns:1fr 1fr}.dring{flex-direction:column}.dring>div:last-child{width:100%}}
 #pvversions:not(:empty){display:flex;align-items:end;gap:12px;margin:10px 0;flex-wrap:wrap}#pvversions select{max-width:100%}
+.pvdef select,.pvdef textarea{font:14px "Segoe UI",Arial,sans-serif}.pvdef textarea{min-height:58px}
 
 .ib .pvtitle h2{margin:0;color:#1758ba}.ib h2 span{color:#223856;font-weight:500}.ib .pvtitle{margin-bottom:16px;font-size:13px}.ib .painel{min-width:0;margin:16px 0;padding:17px}.ib .ibFilter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto auto;gap:10px;align-items:end}.ibFilter button,.ibFilter input,.ibFilter select{font-size:13px;min-height:38px;padding:8px}.ibFilter button:last-child{background:#e8effa;color:#1a4f98}
 .ibMetrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.ibMetrics div{background:linear-gradient(125deg,#bf204d,#ef5577);border-radius:12px;padding:17px 5px;color:white;text-align:center;text-transform:uppercase;font-size:12px;font-weight:bold;box-shadow:0 4px 10px #19294a13}
@@ -839,12 +840,12 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 .ibLine button[aria-pressed=true]{background:var(--ibColor);color:white}
 .ibLine button:hover{box-shadow:inset 0 0 0 1px var(--ibColor)}
 .ibLine svg{width:13px;height:13px;fill:currentColor}
-.ibCheck fieldset:not([hidden]){display:grid;grid-template-columns:2.55fr 1fr 1fr 1.5fr;gap:6px;padding:14px 12px 12px;border:1px dashed #ed4252;border-radius:7px;background:#fff5f5;min-width:0;margin:13px 0 0}
-.ibCheck label{font-size:14px;font-weight:600;color:#cf2136;margin:0}
+.ibCheck fieldset:not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);gap:6px;padding:14px 12px 12px;border:1px dashed #ed4252;border-radius:7px;background:#fff5f5;min-width:0;margin:13px 0 0}
+.ibCheck label:last-child{grid-column:1/-1}.ibCheck label{min-width:0;font-size:14px;font-weight:600;color:#cf2136;margin:0}
 .ibCheck :is(select,input,textarea){display:block;margin:3px 0 0;font:14px "Segoe UI",Arial,sans-serif;height:37px;min-height:0;padding:5px 8px;color:#1b3453;border-radius:5px;background:white;width:100%}
 .ibCheck textarea{height:49px;resize:vertical}.ibCheck input[type=file]{padding:0}.ibCheck input::file-selector-button{height:100%;border:0;border-right:1px solid #dce4ed;background:#f6f8fa;margin-right:9px;color:#203953}
 #ibForm [hidden]{display:none!important}
-@media(max-width:800px){.ibLine{grid-template-columns:1fr;gap:10px}.ibCheck fieldset:not([hidden]){grid-template-columns:1fr 1fr}.ibCheck label:first-child,.ibCheck label:last-child{grid-column:1/-1}}
+@media(max-width:800px){.ibLine{grid-template-columns:1fr;gap:10px}.ibCheck fieldset:not([hidden]){grid-template-columns:1fr 1fr}.ibCheck label:first-child,.ibCheck label:nth-child(4),.ibCheck label:last-child{grid-column:1/-1}}
 
 .ibLine b{line-height:1.4}.ibLine svg{width:16px;height:16px}
 @media(max-width:850px){.ibLine{grid-template-columns:1fr;gap:10px}}
@@ -858,6 +859,9 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 @media(max-width:540px){#ibForm .ibBar{padding:8px 0;gap:6px;justify-content:center}#ibForm .ibActions{width:100%;gap:6px}#ibForm .ibActions button{font-size:14px;flex:1;padding:8px 2px}#ibForm .ibActions button[type=submit]{flex:1.45}}
 #menu button:is([onclick="novaInspecao()"],[data-p="nova"],[onclick="IBM.go('new')"]){background:#0c7561;color:#fff;border-color:#0c7561}
 #menu button:is([onclick="novaInspecao()"],[data-p="nova"],[onclick="IBM.go('new')"]):hover{background:#075c4c}
+
+#ibForm textarea,.pvdef textarea,#observacoes,.ib textarea[name=obs]{display:block;width:100%;max-width:100%;min-height:58px;resize:vertical;overflow:auto;font-family:inherit}
+.ib .multiline{white-space:pre-wrap;overflow-wrap:anywhere}
 
 
 .pv .remove31,.ib td button.remove31{background:#b61e3d;color:white}
@@ -921,7 +925,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.4.5 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 3.4.6 · Acessos · Supabase
 </footer>
 
 </div>
@@ -1184,7 +1188,7 @@ function menuBase(){
 
     $("menu").innerHTML=`
 
-        ${inspeciona()?'<button onclick="novaInspecao()">＋ Nova inspeção</button>':""}
+        ${inspeciona()?'<button onclick="novaInspecao()">+ Nova inspeção</button>':""}
 
         <button onclick="historico()">
             Histórico de inspeções
@@ -1209,6 +1213,7 @@ function menuBase(){
 function menuVoltar(){
 
     $("menu").innerHTML=`
+        ${inspeciona()?'<button onclick="novaInspecao()">+ Nova inspeção</button>':""}
         <button onclick="inicio()">
             ← Voltar ao Material Rodante
         </button>
@@ -2170,7 +2175,7 @@ function novaInspecao(id=null){
 
                 <label>
 
-                    Observações
+                    Detalhes adicionais
 
                     <textarea
                         id="observacoes"
@@ -2906,9 +2911,9 @@ function relatorio(id){
 
         <section class="painel">
 
-            <h3>Observações</h3>
+            <h3>Detalhes adicionais</h3>
 
-            <p style="white-space:pre-wrap;overflow-wrap:anywhere">${escapar(r.observacoes||"Nenhuma observação.")}</p>
+            <p style="white-space:pre-wrap;overflow-wrap:anywhere">${escapar(r.observacoes||"Sem detalhes adicionais.")}</p>
 
         </section>
 
@@ -3409,8 +3414,8 @@ function pdfInspecao(r,jpeg){
 heading("Condições físicas");
  Object.keys(condicoes).forEach((k,i)=>{if(i%2===0)box(34,y-12,527,20,light);txt(44,y+2,k,10,true);txt(239,y+2,r.condicoes[i]||"—",10,false,ink,308);y+=20});
  y+=10;
- if(r.teste)block("Observações · "+r.local,r.observacoes);
- else {block("Local",r.local);block("Observações",r.observacoes)}
+ if(r.teste)block("Detalhes adicionais · "+r.local,r.observacoes);
+ else {block("Local",r.local);block("Detalhes adicionais",r.observacoes)}
  if(leituraMR()){
  const serv=servicosMR(r);
  if(!serv.length)block("Plano de manutenção","Nenhum serviço vinculado a esta inspeção.");
@@ -4143,6 +4148,29 @@ async function list(m){
 return {list,link,change,refresh,button}
 })();
 
+const oficinasResponsaveis=[
+ "OFICINA - ADMINISTRATIVA",
+ "OFICINA - CAMINHOES",
+ "OFICINA - MAQUINAS",
+ "OFICINA - TORNEARIA",
+ "OFICINA - REBOQUES",
+ "OFICINA CORPORATIVA - AGRO RBT",
+ "OFICINA - MANUTENCAO BASICA",
+ "OFICINA - ELETRICA",
+ "OFICINA - CALDEIRARIA",
+ "OFICINA - MONTAGEM MOTORES",
+ "OFICINA - COLHEDORA",
+ "OFICINA - HIDRAULICA",
+ "OFICINA - PNEUMATICA",
+ "OFICINA - CAIXA MARCHA/DIFEREN",
+ "OFICINA - RADIADORES",
+ "OFICINA - IMPLEMENTOS",
+ "OFICINA - VEICULOS LEVES",
+ "OFICINA - ONIBUS",
+ "OFICINA - BORRACHARIA",
+ "OFICINA - LANTENAGEM/PINTURA",
+ "OFICINA - IRRIGACAO"
+];
 const PV=(()=>{
 const C="Colhedora",T="Caminhão",R="Trator",types=[C,T,R],E=escapar,root=$("conteudo"),nav=$("lateral"),catalog={
 [R]:[
@@ -4166,29 +4194,7 @@ const C="Colhedora",T="Caminhão",R="Trator",types=[C,T,R],E=escapar,root=$("con
 ["Sistemas de freio e ar","2.1 Freio motor|2.2 Regulagem de todo o sistema de freio|2.3 Sistema de ar (compressor)|2.4 Drenagem do balão de ar comprimido|2.5 Vazamentos de ar|2.6 Freio dianteiro (catraca, lonas e cuíca)|2.7 Freio traseiro (catraca, lona e cuíca)|2.8 Flexível da cuíca|2.9 Tubulação metálica do compressor"],
 ["Suspensão, rodas e chassi","3.1 Molas dianteiras|3.2 Amortecedor dianteiro|3.3 Estabilizador|3.4 Aperto geral das rodas|3.5 Rodas dianteiras|3.6 Pneus dianteiros|3.7 Pneus traseiros|3.8 Medição de profundidade do sulco|3.9 Trincas no chassi|3.10 Reaperto geral dos grampos de mola|3.11 Para-lamas"],
 ["Elétrica e cabine","4.0 Estado geral da elétrica e cabine|4.1 Bateria|4.2 Motor de partida|4.3 Alternador|4.4 Instrumentos do painel|4.5 Iluminação de todo o sistema|4.6 Faróis principais|4.7 Luz de ré|4.8 Ar-condicionado|4.9 Limpeza do sistema de ar-condicionado|4.10 Macaco da cabine|4.11 Retrovisor"]]};
-const base=t=>catalog[t].flatMap(([g,l])=>l.split('|').map(n=>({g,n,s:""}))),def=["Desgaste","Vazamento","Folga","Trinca ou quebra","Falta de ajuste","Fixação inadequada","Falha de funcionamento","Limpeza insuficiente","Nível incorreto","Outro"],crit=["Baixa","Média","Alta","Crítica"],spec=[
- "OFICINA - ADMINISTRATIVA",
- "OFICINA - CAMINHOES",
- "OFICINA - MAQUINAS",
- "OFICINA - TORNEARIA",
- "OFICINA - REBOQUES",
- "OFICINA CORPORATIVA - AGRO RBT",
- "OFICINA - MANUTENCAO BASICA",
- "OFICINA - ELETRICA",
- "OFICINA - CALDEIRARIA",
- "OFICINA - MONTAGEM MOTORES",
- "OFICINA - COLHEDORA",
- "OFICINA - HIDRAULICA",
- "OFICINA - PNEUMATICA",
- "OFICINA - CAIXA MARCHA/DIFEREN",
- "OFICINA - RADIADORES",
- "OFICINA - IMPLEMENTOS",
- "OFICINA - VEICULOS LEVES",
- "OFICINA - ONIBUS",
- "OFICINA - BORRACHARIA",
- "OFICINA - LANTENAGEM/PINTURA",
- "OFICINA - IRRIGACAO"
-];
+const base=t=>catalog[t].flatMap(([g,l])=>l.split('|').map(n=>({g,n,s:""}))),def=["Desgaste","Vazamento","Folga","Trinca ou quebra","Falta de ajuste","Fixação inadequada","Falha de funcionamento","Limpeza insuficiente","Nível incorreto","Outro"],crit=["Baixa","Média","Alta","Crítica"],spec=oficinasResponsaveis;
 let rows=[],cfg,cur,page='',filter={},unit='',seq=0,loaded=false;
 const key=()=>"pv1."+eu.usina_id+"."+eu.id+".",drafts=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith(key())).map(k=>JSON.parse(localStorage[k])).filter(x=>x&&/^[a-f0-9-]{36}$/.test(x.id))}catch{return []}},
 options=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${E(x)}</option>`).join(""),
@@ -4208,7 +4214,7 @@ function setup(n){unit=n;if(!nav.innerHTML)sidebar()}
 function mark(p){
  page=p;root.classList.toggle('pv',p!=='mr');nav.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('picked',b.dataset.p===(p==='cad'?'cad':p==='mr'?'mr':p==='ibm'?'ibm':'preventiva')));if(innerWidth<980)document.body.classList.add('fold');
  if(p!=='mr'&&p!=='ibm'){
- const links=[['painel','Painel gerencial'],...(inspeciona()?[['nova','+ Nova inspeção']]:[]),['agenda','Programação'],['rel','Histórico de inspeções'],['os','Ordens de serviço'],...(admin()?[['config','Códigos de defeito']]:[])];
+ const links=[...(inspeciona()?[['nova','+ Nova inspeção']]:[]),['painel','Painel gerencial'],['agenda','Programação'],['rel','Histórico de inspeções'],['os','Ordens de serviço'],...(admin()?[['config','Códigos de defeito']]:[])];
  $("menu").innerHTML=links.map(([key,label])=>`<button data-p="${key}" ${p===key?'aria-current="page"':''} onclick="PV.go('${key}')">${label}</button>`).join('');
  }
 }
@@ -4360,7 +4366,7 @@ function line(j){
  $("pvitem"+j).classList.toggle("pvfail",action(cur.itens[j]));
  const i=cur.itens[j],attr=k=>`data-j="${j}" data-field="${k}"`,sel=(k,n,a)=>`<label>${n}<select required ${attr(k)}><option value="">Selecione…</option>${options([...new Set([...a,...(i[k]?[i[k]]:[])])],i[k])}</select></label>`;
  $('pvitem'+j).innerHTML=`<span>${E(i.n)}</span><div class="pvChoices">${['OK','NÃO','N/A'].map((v,k)=>`<button type="button" class="${['good','bad','na'][k]}${i.s===v?' chosen':''}" aria-pressed="${i.s===v}" onclick="PV.answer(${j},'${v}')">${['OK','Não conforme','N/A'][k]}</button>`).join('')}${i.s==='Ajustado'?'<b> Ajustado</b>':''}</div>
- ${action(i)?`<div class="pvfields pvdef">${sel('d','Informe o defeito',cfg?.itens||def)}${sel('esp','Oficina responsável',spec)}${sel('crit','Criticidade',crit)}<label>Detalhes adicionais<input maxlength="350" ${attr('obs')} value="${E(i.obs)}" placeholder="Opcional"></label></div>`:''}`
+ ${action(i)?`<div class="pvfields pvdef">${sel('d','Informe o defeito',cfg?.itens||def)}${sel('esp','Oficina responsável',spec)}${sel('crit','Criticidade',crit)}<label>Detalhes adicionais<textarea rows="2" maxlength="350" ${attr('obs')} placeholder="Opcional">${E(i.obs)}</textarea></label></div>`:''}`
 }
 function answer(j,s){
  const i=cur.itens[j];if(i.s===s)s='';
@@ -4427,7 +4433,7 @@ return {versions,setup,go,offline,reset,find,start,resume,discard,answer,view,re
 
 const IBM=(()=>{
 const items='Borracha de acoplamento (irrigação)|Caixa de filtro de ar|Calço do motor|Embreagem viscosa / acoplamento|Filtro de ar interno e externo|Flexível da turbina|Grau Brix|Indicador de restrição|Intercooler / aftercooler|Lacre químico da tampa|Limitador bomba injetora (irrigação)|Macaco da cabine|Mangote da caixa de ar|Mangueira da entrada da turbina|Mangueiras / abraçadeiras|Mangueiras de intercooler|Nível de óleo motor|Oficina externa|Parafusos|Radiador|Reservatório de expansão|Sistema de alimentação de combustível|Sistema de segurança (Vigia)|Suportes|Tampa / válvula do reservatório|Trava de cabine|Vazamento de diesel nos canos injetores|Vazamento de óleo lubrificante|Vazamentos de aditivo'.split('|');
-const root=$('conteudo'),E=escapar, states=['Pendente','Em andamento','Resolvido','OK','N/A'],levels=['Alta','Média','Baixa'],pending=x=>states.slice(0,2).includes(x.estado),days=x=>Math.max(0,Math.round((Date.parse(x.fim||hoje())-Date.parse(x.dia))/86400000)),unique=a=>[...new Set(a)].sort((a,b)=>a.localeCompare(b,'pt-BR')),fields='id,lote,dia,frota,especialidade,tecnico,horas,unidade_medidor,item,estado,crit,obs,solucao,os,fim,versao';
+const root=$('conteudo'),E=escapar, states=['Pendente','Em andamento','Resolvido','OK','N/A'],levels=['Alta','Média','Baixa'],pending=x=>states.slice(0,2).includes(x.estado),days=x=>Math.max(0,Math.round((Date.parse(x.fim||hoje())-Date.parse(x.dia))/86400000)),unique=a=>[...new Set(a)].sort((a,b)=>a.localeCompare(b,'pt-BR')),fields='id,lote,dia,frota,especialidade,tecnico,horas,unidade_medidor,item,estado,crit,oficina,obs,solucao,os,fim,versao';
 let rows=[],unit='',page='',seq=0,q={},pos=0,current,shown=[],batch;
 const opt=(arr,v,empty='Todos')=>(empty===null?'':`<option value="">${empty}</option>`)+arr.map(a=>`<option ${a===v?'selected':''}>${E(a)}</option>`).join('');
 const btn=(t,f)=>`<button type="button" onclick="IBM.${f}">${t}</button>`;
@@ -4449,14 +4455,14 @@ function viewLot(i){
  activeLot=x.lote;seq++;
  root.innerHTML=`<div class="pvtitle"><h2>IBM · Checklist #${E(x.lote.slice(0,8))}</h2><div>${btn('← Voltar','leaveLot()')} <button onclick="window.print()">Imprimir / PDF</button></div></div>
  <section class="painel"><h2>Frota ${E(x.frota)} · ${E(x.especialidade)}</h2><p>${E(unit)} · ${dataBR(x.dia)} · ${E(x.tecnico)} · ${x.horas??'—'} ${x.unidade_medidor==='K'?'km':x.unidade_medidor==='H'?'h':''} · ${x.parts.length} itens</p>
- ${tabela(['Item','Status','Criticidade','Observação','Solução / OS','Ação'],x.parts.map(y=>`<tr><td>${E(y.item)}</td><td>${tag(y.estado)}</td><td>${y.crit?tag(y.crit):'—'}</td><td>${E(y.obs)}</td><td>${E([y.solucao,y.os,y.fim&&dataBR(y.fim)].filter(Boolean).join(' · '))}</td><td>${btn(inspeciona()?'Abrir ✎':'Ver','edit('+rows.indexOf(y)+')')}</td></tr>`))}
+ ${tabela(['Item','Status','Criticidade','Oficina responsável','Detalhes adicionais','Solução / OS','Ação'],x.parts.map(y=>`<tr><td>${E(y.item)}</td><td>${tag(y.estado)}</td><td>${y.crit?tag(y.crit):'—'}</td><td>${E(y.oficina||'—')}</td><td class="multiline">${E(y.obs)}</td><td>${E([y.solucao,y.os,y.fim&&dataBR(y.fim)].filter(Boolean).join(' · '))}</td><td>${btn(inspeciona()?'Abrir ✎':'Ver','edit('+rows.indexOf(y)+')')}</td></tr>`))}
  </section>`
 }
 function leaveLot(){activeLot='';draw();window.scrollTo(0,0)}
 
 function reset(){AgendaIBM.reset();activeLot='';seq++;rows=[];shown=[];current=null;q={};pos=0;page='';root.classList.remove('ib')}
 function nav(){
- $('menu').innerHTML=[['home','Monitoramento'],['programacao','Programação'],...(inspeciona()?[['new','+ Nova inspeção']]:[]),['photo','Relatório fotográfico'],['history','Histórico de inspeções'],['analysis','Análise de recorrências']].map(([k,t])=>`<button ${page===k?'aria-current="page"':''} onclick="IBM.go('${k}')">${t}</button>`).join('')
+ $('menu').innerHTML=[...(inspeciona()?[['new','+ Nova inspeção']]:[]),['home','Monitoramento'],['programacao','Programação'],['photo','Relatório fotográfico'],['history','Histórico de inspeções'],['analysis','Análise de recorrências']].map(([k,t])=>`<button ${page===k?'aria-current="page"':''} onclick="IBM.go('${k}')">${t}</button>`).join('')
 }
 async function open(u,p='home'){
  unit=u;root.classList.add('ib');page=p;nav();const t=++seq;root.innerHTML='<div class="painel">Carregando inspeções de motores…</div>';
@@ -4497,7 +4503,7 @@ function draw(){
 function move(n){pos+=n;draw();window.scrollTo(0,0)}
 function table(a){
  if(page==='history')return historyTable(a);
- return tabela(['Data','Frota','Item','Observação','Status','Crit.','Detalhe','O.S.','Ação'],a.map((x,i)=>`<tr><td>${dataBR(x.dia)}</td><td><b>${E(x.frota)}</b></td><td>${E(x.item)}${x.count?' · '+x.count+' ocorrências':''}</td><td>${E(x.obs||'—')}</td><td>${tag(x.estado)}</td><td>${tag(x.crit)}</td><td>${E(unit)} · ${E(x.especialidade)}</td><td>${E(x.os||'—')}</td><td>${btn(inspeciona()?'Abrir ✎':'Ver','edit('+(pos+i)+')')}</td></tr>`))
+ return tabela(['Data','Frota','Item','Oficina responsável','Detalhes adicionais','Status','Crit.','Detalhe','O.S.','Ação'],a.map((x,i)=>`<tr><td>${dataBR(x.dia)}</td><td><b>${E(x.frota)}</b></td><td>${E(x.item)}${x.count?' · '+x.count+' ocorrências':''}</td><td>${E(x.oficina||'—')}</td><td class="multiline">${E(x.obs||'—')}</td><td>${tag(x.estado)}</td><td>${tag(x.crit)}</td><td>${E(unit)} · ${E(x.especialidade)}</td><td>${E(x.os||'—')}</td><td>${btn(inspeciona()?'Abrir ✎':'Ver','edit('+(pos+i)+')')}</td></tr>`))
 }
 function pic(s,alt){return s?.startsWith('data:image/jpeg;base64,')?`<img src="${E(s)}" alt="${alt}" onclick="this.classList.toggle('ibZoom')">`:'<span>Sem foto</span>'}
 async function photos(a,t){
@@ -4507,7 +4513,7 @@ async function photos(a,t){
  const part=a.slice(i,i+12),data=await api('ibm_itens?select=id,foto,retorno,versao&id=in.('+part.map(x=>x.id).join(',')+')');
  for(let x of part){
  const f=data.find(y=>y.id===x.id&&y.versao===x.versao);if(!f)throw Error('Registro atualizado. Recarregue o relatório.');
- result+=`<article class="ibCard"><div><div class="pvrow"><b>Frota ${E(x.frota)}</b>${days(x)} dia(s) ${x.fim?'até a solução':'em aberto'}</div><p>${dataBR(x.dia)} · ${E(x.tecnico)} · ${E(x.especialidade)}</p><b>${E(x.item)}</b><p>${tag(x.crit)} ${tag(x.estado)} · OS ${E(x.os||'—')}</p><p>${E(x.obs)}</p>${E(x.solucao)}</div><div>Evidência${pic(f.foto,'Problema')}</div><div>Retorno${pic(f.retorno,'Solução')}</div></article>`
+ result+=`<article class="ibCard"><div><div class="pvrow"><b>Frota ${E(x.frota)}</b>${days(x)} dia(s) ${x.fim?'até a solução':'em aberto'}</div><p>${dataBR(x.dia)} · ${E(x.tecnico)} · ${E(x.especialidade)}</p><b>${E(x.item)}</b><p>${tag(x.crit)} ${tag(x.estado)} · OS ${E(x.os||'—')}</p><p>Oficina responsável · ${E(x.oficina||'—')}</p><p class="multiline">Detalhes adicionais · ${E(x.obs)}</p>${E(x.solucao)}</div><div>Evidência${pic(f.foto,'Problema')}</div><div>Retorno${pic(f.retorno,'Solução')}</div></article>`
  }}
  if(t===seq)$('ibResults').innerHTML=result
 }
@@ -4528,7 +4534,7 @@ function create(){
  <button type="button" aria-pressed="false" value="OK" onclick="IBM.answer(${i},this)"><svg viewBox="0 0 24 24"><path d="M2 10h4v12H2zM8 10l5-6V1c4 0 4 4 3 7h5q3 0 2 4l-3 9H8z"/></svg>OK</button>
  <button type="button" aria-pressed="false" title="Não conforme" value="NOK" onclick="IBM.answer(${i},this)"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1L0 22h24zM11 8h2v7h-2zM11 17h2v2h-2z"/></svg>Não conforme</button>
  <button type="button" aria-pressed="false" value="N/A" onclick="IBM.answer(${i},this)">N/A</button></div></div>
- <fieldset id="ibExtra${i}" hidden disabled><label>O que houve?<textarea name="obs${i}" required maxlength="3000" placeholder="Descreva o problema..."></textarea></label><label>Criticidade<select name="crit${i}">${opt(levels,'Baixa','Não avaliado')}</select></label><label>Status<select name="status${i}">${opt(states.slice(0,2),'Pendente',null)}</select></label><label>Evidência<input type="file" accept="image/*" name="foto${i}"></label></fieldset></div>`).join('')}</section>
+ <fieldset id="ibExtra${i}" hidden disabled><label>Oficina responsável<select name="oficina${i}" required>${opt(oficinasResponsaveis,'','Selecione…')}</select></label><label>Criticidade<select name="crit${i}">${opt(levels,'Baixa','Não avaliado')}</select></label><label>Status<select name="status${i}">${opt(states.slice(0,2),'Pendente',null)}</select></label><label>Evidência<input type="file" accept="image/*" name="foto${i}"></label><label>Detalhes adicionais<textarea rows="2" name="obs${i}" required maxlength="3000" placeholder="Descreva o problema..."></textarea></label></fieldset></div>`).join('')}</section>
   <div class="ibBar pvrow"><b id="ibProgress" aria-live="polite">0 / ${items.length} itens</b><div class="ibActions">${btn('Cancelar',"go('home')")}<button type="submit">Salvar inspeção</button></div></div></form>`
 }
 function spec(v){$('ibOther').hidden=$('ibOther').querySelector('input').disabled=v!=='*'}
@@ -4576,12 +4582,12 @@ async function save(e){
  const choice=get('s'+i),estado=choice==='NOK'?get('status'+i):choice,obs=get('obs'+i);
  if(!choice){form.inert=false;form.elements['s'+i].parentElement.querySelector('button').focus();throw Error('Marque OK, Não conforme ou N/A em '+item)}
  if(choice==='NOK'&&!obs)throw Error('Informe o diagnóstico de '+item);
- parts.push({...base,item,estado,obs,crit:get('crit'+i),foto:await file(d.get('foto'+i))})
+ parts.push({...base,item,estado,obs,oficina:get('oficina'+i),crit:get('crit'+i),foto:await file(d.get('foto'+i))})
  }
  if(t!==seq)return;
  result=await api('ibm_itens?select='+fields,'POST',parts)
  }else{
- let v={estado:get('estado'),crit:get('crit'),obs:get('obs'),os:get('os'),solucao:get('solucao')};
+ let v={oficina:get('oficina'),estado:get('estado'),crit:get('crit'),obs:get('obs'),os:get('os'),solucao:get('solucao')};
  if(!['OK','N/A'].includes(v.estado)&&!v.obs)throw Error('Descreva o problema.');
  if(v.estado==='Resolvido'&&!v.solucao)throw Error('Informe a solução para dar baixa.');
  for(let k of ['foto','retorno','pdf'])if(d.get(k)?.size)v[k]=await file(d.get(k),k==='pdf');
@@ -4606,12 +4612,13 @@ async function edit(i){
  ${admin()?'':'<div class="aviso">'+(rw?'Somente o administrador pode dar baixa no serviço.':'Acesso para consulta.')+'</div>'}
  <form onsubmit="IBM.save(event)" oninput="IBM.dirty()"><fieldset class="painel" ${rw?'':'disabled'}>
  <h3>Avaliação e status</h3><div class="pvfields"><label>Status atual<select name="estado">${opt(available,x.estado,null)}</select></label><label>Criticidade<select name="crit">${opt(levels,x.crit,'Não avaliado')}</select></label></div>
- <label>Observação<textarea name="obs" maxlength="3000">${E(x.obs)}</textarea></label>
+ ${!['OK','N/A'].includes(x.estado)?'<label>Oficina responsável<select name="oficina">'+opt(oficinasResponsaveis,x.oficina,'Selecione…')+'</select></label>':''}
+ <label>Detalhes adicionais<textarea name="obs" maxlength="3000">${E(x.obs)}</textarea></label>
  <div class="ibPics">${['foto','retorno'].map((k,j)=>`<label>${j?'Retorno (solução)':'Evidência (problema)'}<div>${pic(x[k],k)}</div>${rw?`<input type="file" name="${k}" accept="image/*">`:''}</label>`).join('')}</div>
  <label>Solução<textarea name="solucao" maxlength="3000">${E(x.solucao)}</textarea></label>
  <h3>Ordem de serviço</h3><div class="pvfields"><label>Número O.S.<input name="os" maxlength="60" value="${E(x.os)}"></label>${rw?'<label>Anexar PDF (até 3 MB)<input name="pdf" type="file" accept="application/pdf"></label>':''}${x.pdf?`<a download="OS.pdf" href="data:application/pdf;base64,${E(x.pdf)}">Baixar PDF da OS</a>`:''}</div>
  ${rw?'<button style="width:100%">Salvar alterações</button>':''}</fieldset></form>
- <div class="painel"><h3>Histórico de alterações</h3>${(x.eventos||[]).slice().reverse().map(v=>`<p>${new Date(v.data).toLocaleString('pt-BR')} · ${E(v.nome)} · ${tag(v.estado)} ${E([v.crit,v.obs,v.os,v.solucao].filter(Boolean).join(' · '))}</p>`).join('')}</div>`
+ <div class="painel"><h3>Histórico de alterações</h3>${(x.eventos||[]).slice().reverse().map(v=>`<p>${new Date(v.data).toLocaleString('pt-BR')} · ${E(v.nome)} · ${tag(v.estado)} ${E([v.crit,v.oficina,v.obs,v.os,v.solucao].filter(Boolean).join(' · '))}</p>`).join('')}</div>`
  }catch(e){alert(e.message)}
 }
 function back(){if(podeSair()){current=null;if(activeLot)viewLot(shown.findIndex(v=>v.lote===activeLot));else draw()}}
