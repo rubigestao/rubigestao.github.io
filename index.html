@@ -887,17 +887,17 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 .ag .pvtitle small{font-size:11px;color:#0a725c;letter-spacing:1px;font-weight:800}
 .agCards,.agFiltros{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:10px;margin:14px 0}
 .ag [data-grupo]{background:#203852;color:white}
-.ag [data-grupo="0"]{background:#10735c}.ag [data-grupo="1"]{background:#1a60c7}.ag [data-grupo="2"]{background:#ffda48;color:#433000}.ag [data-grupo="3"]{background:#e4e3fc;color:#393475}.ag [data-grupo="4"]{background:#c72640}.ag [data-grupo="sem"]{background:#566479}
+.ag [data-grupo="0"]{background:#10735c}.ag [data-grupo="1"]{background:#1a60c7}.ag [data-grupo="2"]{background:#ffda48;color:#433000}.ag [data-grupo="3"]{background:#d4edf1;color:#12515e}.ag [data-grupo="4"]{background:#c72640}.ag [data-grupo="sem"]{background:#566479}
 .agCards button{display:block;text-align:left;font-size:12px;line-height:1.35;border:0;border-radius:11px;padding:14px 11px;box-shadow:0 4px 10px #19385311}
 .agCards strong{display:block;font-size:27px;margin-bottom:4px}.agCards button[aria-pressed=true]{outline:2px solid #172f49;outline-offset:2px}
 .agFiltros{align-items:end;margin-top:0;grid-template-columns:repeat(auto-fit,minmax(154px,1fr))}.agFiltros label{min-width:0}.ag .pvrow{margin:14px 0}.ag .tabela{overflow:auto}.ag td{white-space:normal;min-width:84px;font-size:12px}.ag td:first-child{min-width:130px}.ag td:first-child b{font-size:15px;color:#174b82}
 .agDias{display:inline-block;padding:4px 12px;border-radius:7px}.agOrdem{min-width:225px;max-width:360px;padding:6px 0}.agOrdem summary{cursor:pointer;color:#174b82}.agOrdem span{display:block;color:#32485a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}.agOrdem[open] span{display:none}.agOrdem div{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px;background:#f1f5fa}.ag .agNova{background:#08745e}.ag button:disabled{opacity:.5}
-.ag [data-grupo=com]{background:#086c58}.ag [data-grupo=os]{background:#494685}.ag [data-grupo=ciclo]{background:#2455a1}
+.ag [data-grupo=com]{background:#086c58}.ag [data-grupo=os]{background:#19647a}.ag [data-grupo=ciclo]{background:#2455a1}
 #agExcel summary{cursor:pointer;color:#19599a;font-weight:700}#agExcel input{max-width:100%}#agExcel button:disabled{cursor:not-allowed}.ag .agDias{white-space:nowrap}
 .ag td:nth-child(5){min-width:140px}.ag #agLista{scroll-margin-top:20px}
 
-.ag [data-grupo=alerta]{background:#9c2747}.ag [data-grupo=uso]{background:#19647a}.agDevida{color:#ab173a}.agAviso{color:#5746a3}.ag #agLista td{overflow-wrap:anywhere}.ag #agLista td:nth-child(7){min-width:128px}
-@media(max-width:950px){.agCards{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){.agCards{grid-template-columns:repeat(2,1fr)}}
+.ag [data-grupo=alerta]{background:#ffda48;color:#302808}.agDevida{color:#ab173a}.agAviso{color:#705400}.ag #agLista td{overflow-wrap:anywhere}.ag #agLista td:nth-child(7){min-width:128px}
+@media(max-width:950px){.agCards{grid-template-columns:repeat(2,1fr)}.agCards button:last-child:nth-child(odd){grid-column:1/-1}}@media(max-width:560px){.agCards{grid-template-columns:repeat(2,1fr)}}
 
 </style></head>
 
@@ -921,7 +921,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.4.0 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 3.4.1 · Acessos · Supabase
 </footer>
 
 </div>
@@ -4714,10 +4714,10 @@ const AgendaIBM=(()=>{
   const uso=falha?null:Math.round((x.leitura-x.base)*1000)/1000,rodado=falha||fmt(uso)+un;
   const limite=km?14000:500,aviso=km?10000:400;
   const vencido=apos>=30||uso>=limite,alerta=apos>=25||uso>=aviso;
-  const ciclo=!!x.inspecao&&!vencido,os=x.ordens||[];
-  const grupoFila=dias!==null&&dias>7&&os.length?'os':dias==null||dias>14?'sem':ciclo?'ciclo':'com';
+  const ciclo=apos>=1&&!alerta,os=x.ordens||[];
+  const grupoFila=dias!==null&&dias>7&&os.length?'os':dias==null||dias>14?'sem':!x.inspecao||vencido?'com':alerta?'alerta':ciclo?'ciclo':'hoje';
   const motivo=[apos>=25?apos+' dias':'',uso>=aviso?rodado:''].filter(Boolean).join(' e ');
-  const obs=alerta?(vencido?'Inspeção devida':'Atenção')+' · '+motivo:ciclo?'Em ciclo':grupoFila==='os'?'Verificar O.S. à parte':grupoFila==='com'?'Em aberto':dias==null?'Sem registro de abastecimento':'Mais de 14 dias sem abastecer';
+  const obs=alerta?(vencido?'Inspeção devida':'Atenção')+' · '+motivo:ciclo?'Em ciclo':apos===0?'Inspecionado hoje':grupoFila==='os'?'Verificar O.S. à parte':grupoFila==='com'?'Em aberto':dias==null?'Sem registro de abastecimento':'Mais de 14 dias sem abastecer';
   return {...x,dias,prazo,grupoFila,grupo:grupo(dias),ordens:os,obs,alerta,ciclo,vencido,apos,rodado,un,risco:Math.max(apos/30,uso/limite)}
  }
  async function abrir(cadastro=false){
@@ -4745,13 +4745,13 @@ const AgendaIBM=(()=>{
   }catch(e){if(id===token)root.innerHTML='<section class="painel">'+E(e.message)+' <button onclick="AgendaIBM.abrir('+cad+')">Tentar novamente</button></section>'}
  }
  function os(x){
-  if(!x.ordens.length)return '<span class="ajuda">Sem O.S. na planilha</span>';
+  if(!x.ordens.length)return '<span class="ajuda">-</span>';
   return x.ordens.map(([n,s,m,d,t])=>`<details class="agOrdem"><summary><b>O.S. ${E(n)}</b> · ${E(tipos[m]||m)} (${E(m)}) · Status ${E(s)} · ${dataBR(d)}<span>${E(t||'Sem descrição')}</span></summary><div>${E(t||'Sem descrição')}</div></details>`).join('')
  }
  function emitirIBM(linhas,quadro,pdf){
   if(!linhas.length||!eu)return;
-  const titulo=({os:'Abastecimento com O.S. aberta',alerta:'Atenção e alertas',uso:'Horas / km rodados',ciclo:'Inspecionados em ciclo'})[quadro]||'Programação IBM';
-  const cor=quadro==='os'?'494685':'07594e',tinta='183044',branco='ffffff';
+  const titulo=({os:'Abastecimento com O.S. aberta',alerta:'Atenção e alertas',ciclo:'Inspecionados em ciclo'})[quadro]||'Programação IBM';
+  const cor=quadro==='os'?'19647a':'07594e',tinta='183044',branco='ffffff';
   const filtros=Array.from(document.querySelectorAll('.agFiltros label')).flatMap(label=>{
    const c=label.querySelector('input,select');
    return c?.value.trim()?[label.firstChild.textContent+' · '+(c.selectedOptions?.[0]?.textContent||c.value.trim())]:[]
@@ -4795,7 +4795,7 @@ const AgendaIBM=(()=>{
   novaPagina();
   linhas.forEach((r,k)=>{
    const ordens=r.ordens.map(([n,s,m,d,t])=>'O.S. '+n+' · '+(tipos[m]||m)+' ('+m+') · Status '+s+' · '+dataBR(d)+'\n'+(t||'Sem descrição')).join('\n');
-   const cel=[r.frota+'\n'+r.veiculo,r.modelo||'—',(r.ultima?dataBR(r.ultima):'Sem registro')+'\n'+r.quantidade+' reg.',r.dias==null?'—':r.dias+' d',r.obs+'\n'+(r.inspecao?'Inspeção '+dataBR(r.inspecao)+' · '+r.apos+' d · '+r.rodado:'Sem checklist'),ordens||'Sem O.S. na planilha'].map((v,i)=>quebra(v,cols[i]-14));
+   const cel=[r.frota+'\n'+r.veiculo,r.modelo||'—',(r.ultima?dataBR(r.ultima):'Sem registro')+'\n'+r.quantidade+' reg.',r.dias==null?'—':r.dias+' d',r.obs+'\n'+(r.inspecao?'Inspeção '+dataBR(r.inspecao)+' · '+r.apos+' d · '+r.rodado:'Sem checklist'),ordens||'-'].map((v,i)=>quebra(v,cols[i]-14));
    const total=Math.max(...cel.map(c=>c.length));let ini=0;
    if(y+total*11+11>554&&y>top)novaPagina();
    while(ini<total){
@@ -4804,7 +4804,7 @@ const AgendaIBM=(()=>{
     let x=25;
     cel.forEach((c,i)=>{
      if(ini&&i===0&&ini>=c.length)tx(x+6,y+14,r.frota+' · continuação',8,true);
-     if(i===3&&!ini)rect(x+2,y+4,43,15,['d4f4e5','dceaff','ffeda1','dddafa','ffd2d6'][+r.grupo]||'e8edf0');
+     if(i===3&&!ini)rect(x+2,y+4,43,15,['d4f4e5','dceaff','ffeda1','d4edf1','ffd2d6'][+r.grupo]||'e8edf0');
      c.slice(ini,ini+n).forEach((v,j)=>tx(x+6,y+14+j*11,v,9,(i===0&&j===0)||i===3||(i===5&&v.startsWith('O.S. '))));
      x+=cols[i]
     });
@@ -4839,31 +4839,34 @@ const AgendaIBM=(()=>{
   if(!$('agLista')||cad&&!admin())return;
   const busca=norm($('agBusca').value.trim()),tipo=$('agTipo').value,esp=$('agEsp').value,m=$('agOS')?.value,sit=$('agSit')?.value;
   const faixa=$("agDias")?.value;const modelo=$('agModelo').value;const base=lista.filter(x=>(!modelo||modelo===x.modelo)&&(!faixa||faixa===x.grupo)&&(!tipo||x.tipo===tipo)&&(!esp||x.especialidade===esp)&&((!m&&!sit)||(m==='nao'?!sit&&!x.ordens.length:x.ordens.some(o=>(!m||m==='sim'||o[2]===m)&&(!sit||o[1]===sit))))&&(!busca||norm([x.frota,x.tipo,x.descricao,x.marca,x.modelo,x.placa,x.veiculo,x.ordens.flat().join(' ')].join(' ')).includes(busca)));
-  const inclui=(x,k)=>k==='alerta'?x.alerta:k==='uso'?!!x.inspecao:k==='ciclo'?x.ciclo:k==='cad'||x.grupoFila===k;
+  const inclui=(x,k)=>k==='alerta'?x.alerta:k==='sem'?admin()&&x.grupoFila==='sem':k==='ciclo'?x.ciclo:k==='cad'||x.grupoFila===k;
   const card=(k,label)=>`<button data-grupo="${k}" aria-pressed="${modo===k}" onclick="AgendaIBM.selecionar('${k}')"><strong>${base.filter(x=>inclui(x,k)).length}</strong>${label}</button>`;
-  if(!cad)$('agQuadros').innerHTML='<div class="agCards">'+card('com','Programação IBM')+card('alerta','Atenção e alertas')+card('os','Abastecimento com O.S. aberta')+card('ciclo','Inspecionados em ciclo')+card('uso','Horas / km rodados')+card('sem','Equipamentos sem atividade')+'</div><p class="ajuda">'+({com:'Inspeção a cada 30 dias, 500 h ou 14.000 km, o que ocorrer primeiro. Abastecimento nos últimos 7 dias com O.S. ou 14 dias sem O.S.',sem:'Sem abastecimento ou há mais de 14 dias. Abastecidos com ordem aberta há mais de 7 dias ficam no quadro de O.S.',os:'O.S. aberta e último abastecimento há mais de 7 dias. Ordem crescente de dias sem abastecer.',ciclo:'Inspeções abaixo dos limites de 30 dias, 500 h ou 14.000 km. Inclui equipamentos sem atividade ou em manutenção.',alerta:'A partir de 25 dias, 400 h ou 10.000 km, inclusive com O.S. aberta ou sem atividade. Inspeções devidas aparecem primeiro. As frotas também permanecem nos demais quadros.',uso:'Última leitura válida de abastecimento desde a inspeção menos a leitura do checklist. A unidade vem do cadastro. As frotas também aparecem nos demais quadros.'})[modo]+'</p>';
+  if(!cad)$('agQuadros').innerHTML='<div class="agCards">'+card('com','Programação IBM')+card('alerta','Atenção e alertas')+card('os','Abastecimento com O.S. aberta')+card('ciclo','Inspecionados em ciclo')+(admin()?card('sem','Equipamentos sem atividade'):'')+'</div><p class="ajuda">'+({com:'Inspeção a cada 30 dias, 500 h ou 14.000 km, o que ocorrer primeiro. Abastecimento nos últimos 7 dias com O.S. ou 14 dias sem O.S.',sem:'Sem abastecimento ou há mais de 14 dias. Abastecidos com ordem aberta há mais de 7 dias ficam no quadro de O.S.',os:'O.S. aberta e último abastecimento há mais de 7 dias. Ordem crescente de dias sem abastecer.',ciclo:'Do 1º ao 24º dia após a inspeção, com menos de 400 h ou 10.000 km. Sem leitura válida, vale o prazo em dias.',alerta:'A partir de 25 dias, 400 h ou 10.000 km, inclusive com O.S. aberta ou sem atividade. Inspeções devidas aparecem primeiro.'})[modo]+'</p>';
   const result=base.filter(x=>inclui(x,modo));
-  if(['alerta','ciclo','uso'].includes(modo))result.sort((a,b)=>b.risco-a.risco);
+  if(['alerta','ciclo'].includes(modo))result.sort((a,b)=>b.risco-a.risco);
   if(cad)result.sort((a,b)=>a.modelo.localeCompare(b.modelo,'pt-BR',{numeric:true})||a.frota.localeCompare(b.frota));
   if(modo==='os')result.sort((a,b)=>a.dias-b.dias||a.frota.localeCompare(b.frota,'pt-BR',{numeric:true}));
   const saida=$('agSaida');
   saida.replaceChildren();
-  if(['com','os','alerta','ciclo','uso'].includes(modo)){
+  if(['com','os','alerta','ciclo'].includes(modo)){
    const quadro=modo;
    saida.innerHTML='<b>'+result.length+(result.length===1?' frota selecionada':' frotas selecionadas')+'</b><div><button type="button">Imprimir</button> <button type="button" style="background:#08745e">Gerar PDF</button></div>';
    saida.querySelectorAll('button').forEach((b,i)=>{b.disabled=!result.length;b.onclick=()=>emitirIBM(result,quadro,i===1)})
   }
   const max=Math.max(1,Math.ceil(result.length/25));
   pag=Math.min(pag,max-1);visiveis=result.slice(25*pag,25*pag+25);
-  const head=cad?['Frota','Descrição','Modelo','Marca','Tipo · Especialidade','Placa','Ano','Tração']:['Frota / Veículo','Modelo','Último abastecimento','Dias sem abastecer','Dias após inspeção','Horas / km rodados',...(modo==='uso'?['Checklist','Abastecimento válido']:[]),'Situação IBM','O.S. · Manutenção · Status · Problema'];
+  const head=cad?['Frota','Descrição','Modelo','Marca','Tipo · Especialidade','Placa','Ano','Tração']:['Frota / Veículo','Modelo','Último abastecimento','Dias sem abastecer','Dias após inspeção','Horas / km rodados','Situação IBM','O.S. · Manutenção · Status · Problema'];
   $('agLista').innerHTML=tabela(head,visiveis.map((x,i)=>{
    const modelo=E(x.modelo||'—');
    if(cad)return '<tr>'+[x.frota,x.descricao,x.modelo,x.marca,x.tipo+' · '+x.especialidade,x.placa,x.ano,x.tracao].map(v=>'<td>'+E(v||'—')+'</td>').join('')+'</tr>';
-   return `<tr><td><b>${E(x.frota)}</b><br>${E(x.veiculo)}</td><td>${modelo}</td><td>${x.ultima?dataBR(x.ultima)+'<br><small>'+x.quantidade+' registros</small>':'Sem registro'}</td><td><b class="agDias" data-grupo="${x.grupo}">${x.dias==null?'Sem registro':x.dias+' d'}</b><small style="display:block">${faixas[x.grupo]||''}</small></td><td>${x.apos??'—'}</td><td><b>${x.inspecao?x.rodado:'—'}</b>${x.data_leitura&&x.data_leitura!==x.ultima?'<br>Leitura de '+dataBR(x.data_leitura):''}</td>${modo==='uso'?'<td>'+dataBR(x.inspecao)+'<br>'+(x.base==null?'—':fmt(x.base)+(x.unidade_base==='H'?' h':x.unidade_base==='K'?' km':''))+'</td><td>'+(x.leitura==null?'—':dataBR(x.data_leitura)+'<br>'+fmt(x.leitura)+x.un)+'</td>':''}<td><b class="${x.vencido?'agDevida':x.alerta?'agAviso':''}">${x.obs}</b><br><small>${x.inspecao?'Última inspeção '+dataBR(x.inspecao)+(x.ciclo?'<br>Limite por data '+dataBR(x.prazo):''):'Sem checklist'}</small></td><td>${os(x)}</td></tr>`
+   return `<tr><td><b>${E(x.frota)}</b><br>${E(x.veiculo)}</td><td>${modelo}</td><td>${x.ultima?dataBR(x.ultima)+'<br><small>'+x.quantidade+' registros</small>':'Sem registro'}</td><td><b class="agDias" data-grupo="${x.grupo}">${x.dias==null?'Sem registro':x.dias+' d'}</b><small style="display:block">${faixas[x.grupo]||''}</small></td><td>${x.apos??'—'}</td><td><b>${x.inspecao?x.rodado:'—'}</b>${x.data_leitura&&x.data_leitura!==x.ultima?'<br>Leitura de '+dataBR(x.data_leitura):''}</td><td><b class="${x.vencido?'agDevida':x.alerta?'agAviso':''}">${x.obs}</b><br><small>${x.inspecao?'Última inspeção '+dataBR(x.inspecao)+(x.ciclo?'<br>Limite por data '+dataBR(x.prazo):''):'Sem checklist'}</small></td><td>${os(x)}</td></tr>`
   }))+`<div class="pvrow"><b>${result.length} ${result.length===1?'frota':'frotas'}</b><div><button ${pag?'':'disabled'} onclick="AgendaIBM.mover(-1)">Anterior</button> ${pag+1} / ${max} <button ${pag+1<max?'':'disabled'} onclick="AgendaIBM.mover(1)">Próxima</button></div></div>`
  }
  function filtrar(){pag=0;render()}
- return {abrir,reset,filtrar,mover:n=>{pag=Math.max(0,pag+n);render();$("agLista").scrollIntoView({block:"start"})},selecionar:k=>{modo=k;filtrar()},limpar:()=>{document.querySelectorAll('.agFiltros input,.agFiltros select').forEach(el=>el.value='');modo=cad?'cad':'com';filtrar()}}
+ return {abrir,reset,filtrar,mover:n=>{pag=Math.max(0,pag+n);render();$("agLista").scrollIntoView({block:"start"})},selecionar:k=>{
+  if(cad||!['com','alerta','os','ciclo','sem'].includes(k)||(k==='sem'&&!admin()))return;
+  modo=k;filtrar()
+ },limpar:()=>{document.querySelectorAll('.agFiltros input,.agFiltros select').forEach(el=>el.value='');modo=cad?'cad':'com';filtrar()}}
 })();
 
 carregarCanavial(); login();
