@@ -921,7 +921,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.4.4 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 3.4.5 · Acessos · Supabase
 </footer>
 
 </div>
@@ -4166,7 +4166,29 @@ const C="Colhedora",T="Caminhão",R="Trator",types=[C,T,R],E=escapar,root=$("con
 ["Sistemas de freio e ar","2.1 Freio motor|2.2 Regulagem de todo o sistema de freio|2.3 Sistema de ar (compressor)|2.4 Drenagem do balão de ar comprimido|2.5 Vazamentos de ar|2.6 Freio dianteiro (catraca, lonas e cuíca)|2.7 Freio traseiro (catraca, lona e cuíca)|2.8 Flexível da cuíca|2.9 Tubulação metálica do compressor"],
 ["Suspensão, rodas e chassi","3.1 Molas dianteiras|3.2 Amortecedor dianteiro|3.3 Estabilizador|3.4 Aperto geral das rodas|3.5 Rodas dianteiras|3.6 Pneus dianteiros|3.7 Pneus traseiros|3.8 Medição de profundidade do sulco|3.9 Trincas no chassi|3.10 Reaperto geral dos grampos de mola|3.11 Para-lamas"],
 ["Elétrica e cabine","4.0 Estado geral da elétrica e cabine|4.1 Bateria|4.2 Motor de partida|4.3 Alternador|4.4 Instrumentos do painel|4.5 Iluminação de todo o sistema|4.6 Faróis principais|4.7 Luz de ré|4.8 Ar-condicionado|4.9 Limpeza do sistema de ar-condicionado|4.10 Macaco da cabine|4.11 Retrovisor"]]};
-const base=t=>catalog[t].flatMap(([g,l])=>l.split('|').map(n=>({g,n,s:""}))),def=["Desgaste","Vazamento","Folga","Trinca ou quebra","Falta de ajuste","Fixação inadequada","Falha de funcionamento","Limpeza insuficiente","Nível incorreto","Outro"],crit=["Baixa","Média","Alta","Crítica"],spec=["Mecânica","Elétrica","Hidráulica","Caldeiraria","Lubrificação","Borracharia","Outra"];
+const base=t=>catalog[t].flatMap(([g,l])=>l.split('|').map(n=>({g,n,s:""}))),def=["Desgaste","Vazamento","Folga","Trinca ou quebra","Falta de ajuste","Fixação inadequada","Falha de funcionamento","Limpeza insuficiente","Nível incorreto","Outro"],crit=["Baixa","Média","Alta","Crítica"],spec=[
+ "OFICINA - ADMINISTRATIVA",
+ "OFICINA - CAMINHOES",
+ "OFICINA - MAQUINAS",
+ "OFICINA - TORNEARIA",
+ "OFICINA - REBOQUES",
+ "OFICINA CORPORATIVA - AGRO RBT",
+ "OFICINA - MANUTENCAO BASICA",
+ "OFICINA - ELETRICA",
+ "OFICINA - CALDEIRARIA",
+ "OFICINA - MONTAGEM MOTORES",
+ "OFICINA - COLHEDORA",
+ "OFICINA - HIDRAULICA",
+ "OFICINA - PNEUMATICA",
+ "OFICINA - CAIXA MARCHA/DIFEREN",
+ "OFICINA - RADIADORES",
+ "OFICINA - IMPLEMENTOS",
+ "OFICINA - VEICULOS LEVES",
+ "OFICINA - ONIBUS",
+ "OFICINA - BORRACHARIA",
+ "OFICINA - LANTENAGEM/PINTURA",
+ "OFICINA - IRRIGACAO"
+];
 let rows=[],cfg,cur,page='',filter={},unit='',seq=0,loaded=false;
 const key=()=>"pv1."+eu.usina_id+"."+eu.id+".",drafts=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith(key())).map(k=>JSON.parse(localStorage[k])).filter(x=>x&&/^[a-f0-9-]{36}$/.test(x.id))}catch{return []}},
 options=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${E(x)}</option>`).join(""),
