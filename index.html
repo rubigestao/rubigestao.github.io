@@ -735,6 +735,15 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 #lateral button:disabled{color:#99a7c2;background:transparent}
 #lateral .pvbrand{font-size:19px;letter-spacing:0;margin-bottom:6px}
 #lateral input{background:#242f45;border-color:#49546a;color:white;margin:12px 0}
+#lateral .pvempresa{position:relative;display:block;width:100%;height:52px;margin:0;background:#1b202c;border:1px solid #485064;border-radius:11px;color:#dce5f5}
+#lateral .pvempresa:hover{border-color:#7d8fae}
+#lateral .pvempresa:focus-within{outline:2px solid #8cb9ff;outline-offset:2px}
+#lateral .pvempresa svg,#lateral .pvempresa span{position:absolute;pointer-events:none}
+#lateral .pvempresa svg{top:15px;left:10px}
+#lateral .pvempresa svg:last-child{left:auto;right:11px}
+#lateral .pvempresa span{left:38px;top:8px;font:500 10px/13px system-ui;letter-spacing:.6px;color:#acbad0;text-transform:uppercase}
+#lateral #empresaAtiva{position:absolute;inset:0;appearance:none;display:block;color-scheme:dark;color:#f5f8ff;background:transparent;width:100%;height:100%;min-width:0;margin:0;border:0;box-shadow:none;outline:none;padding:19px 30px 4px 38px;cursor:pointer;font:500 13px/18px system-ui}
+#empresaAtiva option{color:#f5f8ff;background:#1b202c}
 #lateral input::placeholder{color:#adc1dd}
 .pvuser.fold .marca{padding-left:32px}
 }
@@ -925,7 +934,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.5.0 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 3.5.1 · Acessos · Supabase
 </footer>
 
 </div>
@@ -3535,7 +3544,7 @@ function marcaEmpresa(nome){
  empresaNome=nome;
  document.querySelector('.marca h1').textContent=nome;
  document.title=nome+' | Gestão de Frota';
- document.querySelector('footer').textContent=nome+' · Gestão de Frota · Versão 3.5.0 · Acessos · Supabase';
+ document.querySelector('footer').textContent=nome+' · Gestão de Frota · Versão 3.5.1 · Acessos · Supabase';
 }
 async function trocarEmpresa(el){
  const destino=empresas.find(x=>x.id===el.value);
@@ -3675,7 +3684,7 @@ async function sincronizar(){
  marcaEmpresa(un.nome);if(p.perfil==='administrador'&&!equipe.some(x=>x.usuario===p.usuario))equipe.unshift(p);
  eu=p; PV.setup(un.nome); equipamentos=catalogo; registros=lista.filter(Boolean).reverse(); planos=tarefas;
  if(entradaMR||!Object.hasOwn(equipamentos,frotaAtual))frotaAtual=tecnicasMR()[0]?.frota||eqs[0]?.frota||"";
- $("conta").innerHTML=`${empresas.length>1?`<label style="display:flex;align-items:center;gap:8px;font-weight:700">Empresa <select id="empresaAtiva" style="margin:0;width:auto;max-width:100%;background:white;color:#184b43;border:1px solid #7ba49c;border-radius:7px;padding:8px;font-weight:700" onchange="trocarEmpresa(this)">${empresas.map(x=>'<option value="'+escapar(x.id)+'" '+(x.id===p.usina_id?'selected':'')+'>'+escapar(x.nome)+'</option>').join('')}</select></label>`:''}<b>${empresas.length>1?'':escapar(un.nome)+' · '}${escapar(p.nome)} · ${escapar(p.perfil)}</b>
+ $("conta").innerHTML=`<b>${empresas.length>1?'':escapar(un.nome)+' · '}${escapar(p.nome)} · ${escapar(p.perfil)}</b>
  <span>${ins.length!==registros.length?"Atenção! Há inspeções incompatíveis fora da lista. ":""}Atualizado às ${new Date().toLocaleTimeString("pt-BR")}</span>
  <button onclick="PV.refresh()">Atualizar</button><button onclick="sair()">Sair</button>`;
 }
@@ -4233,7 +4242,12 @@ cards=(pairs)=>'<div class="pvmetrics">'+pairs.map(([n,v],i)=>`<div style="--acc
 action=x=>x.s==="NÃO",all=()=>rows.filter(x=>x.estado==="Finalizada"),count=x=>x.itens.filter(action).length;
 matchMedia("(max-width:979px)").addEventListener("change",e=>{if(eu)document.body.classList.toggle("fold",e.matches)});
 function sidebar(){
- nav.innerHTML=`<button class="pvbrand" onclick="document.body.classList.toggle('fold')" aria-label="Alternar menu">☰ <b>Gestão de Frota</b></button><input type="search" aria-label="Pesquisar módulos" placeholder="Pesquisar módulos" oninput="PV.find(this.value)">
+ nav.innerHTML=`<button class="pvbrand" onclick="document.body.classList.toggle('fold')" aria-label="Alternar menu">☰ <b>Gestão de Frota</b></button>${admin()&&empresas.length>1?`<label class="pvempresa">
+ <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 21h20M3 21V3h10v18m0-13h8v13M6 7h1m2 0h1M6 11h1m2 0h1M6 15h1m2 0h1m6-3h2m-2 4h2M7 21v-3h2v3"/></svg>
+ <span>Empresa</span>
+ <select aria-label="Empresa" id="empresaAtiva" onchange="trocarEmpresa(this)">${empresas.map(x=>'<option value="'+escapar(x.id)+'" '+(x.id===eu.usina_id?'selected':'')+'>'+escapar(x.nome)+'</option>').join('')}</select>
+ <svg aria-hidden="true" width="15" height="20" viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 7 3-3 3 3m-6 6 3 3 3-3"/></svg>
+ </label>`:''}<input type="search" aria-label="Pesquisar módulos" placeholder="Pesquisar módulos" oninput="PV.find(this.value)">
  ${[['ibm','◇','IBM · Inspeções básicas de motores'],['mr','◉','Material Rodante'],['preventiva','▦','Auditoria Pós-Preventiva'],...(admin()?[['cad','▤','Equipamentos']]:[])].map(([p,i,n])=>`<button data-p="${p}"  onclick="PV.go('${p}')"><span>${i}</span>${n}</button>`).join('')}`;
  document.body.classList.add('pvuser');if(innerWidth<980)document.body.classList.add('fold');
 }
