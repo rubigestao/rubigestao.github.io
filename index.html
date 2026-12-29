@@ -934,7 +934,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.5.4 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 3.5.5 · Acessos · Supabase
 </footer>
 
 </div>
@@ -3581,7 +3581,7 @@ function marcaEmpresa(nome){
  empresaNome=nome;
  document.querySelector('.marca h1').textContent=nome;
  document.title=nome+' | Gestão de Frota';
- document.querySelector('footer').textContent=nome+' · Gestão de Frota · Versão 3.5.4 · Acessos · Supabase';
+ document.querySelector('footer').textContent=nome+' · Gestão de Frota · Versão 3.5.5 · Acessos · Supabase';
 }
 async function trocarEmpresa(el){
  const destino=empresas.find(x=>x.id===el.value);
@@ -4971,7 +4971,7 @@ const AgendaIBM=(()=>{
   const faixa=$("agDias")?.value;const modelo=$('agModelo').value;const base=lista.filter(x=>(!modelo||modelo===x.modelo)&&(!faixa||faixa===x.grupo)&&(!tipo||x.tipo===tipo)&&(!esp||x.especialidade===esp)&&(!m||(m==='nao'?!x.ordens.length:x.ordens.some(o=>m==='sim'||o[2]===m)))&&(!busca||norm([x.frota,x.tipo,x.descricao,x.marca,x.modelo,x.placa,x.veiculo,x.abastecido_em,x.ordens.flat().join(' ')].join(' ')).includes(busca)));
   const inclui=(x,k)=>k==='externo'?!!(x.abastecido_em&&x.ultima_externa&&(!x.ultima_local||x.ultima_externa>x.ultima_local)&&(admin()||x.grupoFila!=='sem')):k==='alerta'?x.alerta:k==='sem'?admin()&&x.grupoFila==='sem':k==='ciclo'?x.ciclo:k==='cad'||x.grupoFila===k;
   const card=(k,label)=>`<button data-grupo="${k}" aria-pressed="${modo===k}" onclick="AgendaIBM.selecionar('${k}')"><strong>${base.filter(x=>inclui(x,k)).length}</strong>${label}</button>`;
-  if(!cad)$('agQuadros').innerHTML='<div class="agCards">'+card('com','Programação IBM')+card('alerta','Atenção e alertas')+card('os','Abastecimento com O.S. aberta')+card('ciclo','Inspecionados em ciclo')+card('externo','Abastecendo em outra unidade')+(admin()?card('sem','Equipamentos sem atividade'):'')+'</div><p class="ajuda">'+({externo:'Frotas cadastradas nesta empresa cujo último abastecimento foi em outra unidade. Sem registro indica que não há abastecimento local na base.',com:'Inspeção a cada 30 dias, 500 h ou 14.000 km, o que ocorrer primeiro. Abastecimento nos últimos 7 dias com O.S. ou 14 dias sem O.S.',sem:'Sem abastecimento ou há mais de 14 dias. Abastecidos com ordem aberta há mais de 7 dias ficam no quadro de O.S.',os:'O.S. aberta e último abastecimento há mais de 7 dias. Ordem crescente de dias sem abastecer.',ciclo:'Do 1º ao 24º dia após a inspeção, com menos de 400 h ou 10.000 km. Sem leitura válida, vale o prazo em dias.',alerta:'A partir de 25 dias, 400 h ou 10.000 km, inclusive com O.S. aberta ou sem atividade. Inspeções devidas aparecem primeiro.'})[modo]+'</p>';
+  if(!cad)$('agQuadros').innerHTML='<div class="agCards">'+card('com','Programação IBM')+card('alerta','Atenção e alertas')+card('os','Abastecimento com O.S. aberta')+card('ciclo','Inspecionados em ciclo')+(admin()?card('sem','Equipamentos sem atividade'):'')+'</div><p class="ajuda">'+({externo:'Frotas cadastradas nesta empresa cujo último abastecimento foi em outra unidade. Sem registro indica que não há abastecimento local na base.',com:'Inspeção a cada 30 dias, 500 h ou 14.000 km, o que ocorrer primeiro. Abastecimento nos últimos 7 dias com O.S. ou 14 dias sem O.S.',sem:'Sem abastecimento ou há mais de 14 dias. Abastecidos com ordem aberta há mais de 7 dias ficam no quadro de O.S.',os:'O.S. aberta e último abastecimento há mais de 7 dias. Ordem crescente de dias sem abastecer.',ciclo:'Do 1º ao 24º dia após a inspeção, com menos de 400 h ou 10.000 km. Sem leitura válida, vale o prazo em dias.',alerta:'A partir de 25 dias, 400 h ou 10.000 km, inclusive com O.S. aberta ou sem atividade. Inspeções devidas aparecem primeiro.'})[modo]+'</p>';
   const result=base.filter(x=>inclui(x,modo));
   if(['alerta','ciclo'].includes(modo))result.sort((a,b)=>b.risco-a.risco);
   if(cad)result.sort((a,b)=>a.modelo.localeCompare(b.modelo,'pt-BR',{numeric:true})||a.frota.localeCompare(b.frota));
@@ -4995,7 +4995,7 @@ const AgendaIBM=(()=>{
  }
  function filtrar(){pag=0;render()}
  return {abrir,reset,filtrar,mover:n=>{pag=Math.max(0,pag+n);render();$("agLista").scrollIntoView({block:"start"})},selecionar:k=>{
-  if(cad||!['com','alerta','os','ciclo','externo','sem'].includes(k)||(k==='sem'&&!admin()))return;
+  if(cad||!['com','alerta','os','ciclo','sem'].includes(k)||(k==='sem'&&!admin()))return;
   modo=k;filtrar()
  },limpar:()=>{document.querySelectorAll('.agFiltros input,.agFiltros select').forEach(el=>el.value='');modo=cad?'cad':'com';filtrar()}}
 })();
