@@ -921,7 +921,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.4.3 · Acessos · Supabase
+    RUBI-SA · Gestão de Frota · Versão 3.4.4 · Acessos · Supabase
 </footer>
 
 </div>
@@ -4269,7 +4269,7 @@ function dashboard(){
 }
 
 const list=()=>`<datalist id="pvlist">${Object.keys(equipamentos).filter(f=>equipamentos[f].ativo).map(f=>`<option value="${E(f)}">${E(equipamentos[f].modelo)}</option>`).join('')}</datalist>`,
-fleet=x=>`<label>Frota<input name="frota" required list="pvlist" pattern="[a-zA-Z0-9._/\\-]{1,24}" maxlength="24" value="${E(x.frota)}" placeholder="Código da frota"></label>${list()}`,
+fleet=(x,sugerir=false)=>`<label>Frota<input name="frota" required ${sugerir?'list="pvlist"':'autocomplete="off" inputmode="numeric"'} pattern="[a-zA-Z0-9._/\\-]{1,24}" maxlength="24" value="${E(x.frota)}" placeholder="Código da frota"></label>${sugerir?list():''}`,
 by=id=>rows.find(x=>x.id===id);
 async function save(x,dest){
  if(ocupado||!inspeciona())return;
@@ -4289,7 +4289,7 @@ function config(){
 }
 function agenda(){
  const pending=rows.filter(x=>x.estado==='Agendada').reverse();
- root.innerHTML=`<div class="pvtitle"><h2>Programação</h2>${goBtn("← Voltar","painel")}</div>${inspeciona()?`<form id="pvag" class="painel pvfields"><label>Data prevista<input name="dia" type="date" min="${hoje()}" required value="${hoje()}"></label>${fleet({})}<label>Equipamento<select name="tipo">${options(types)}</select></label><label>Técnico previsto<input name="tecnico" maxlength="120"></label><button>Agendar</button></form>`:''}<div class="painel">${tabela(['Prevista','Frota','Tipo','Técnico','Situação','Ação'],pending.map(x=>`<tr><td>${dataBR(x.dia)}</td><td>${E(x.frota)}</td><td>${E(x.tipo)}</td><td>${E(x.tecnico)}</td><td>${x.dia<hoje()?'Atrasada':'Agendada'}</td><td>${inspeciona()?btn('Avaliar',`start('${x.tipo}','${x.id}')`)+btn('Cancelar',`cancel('${x.id}')`,'alt'):'—'}</td></tr>`))}</div>`;
+ root.innerHTML=`<div class="pvtitle"><h2>Programação</h2>${goBtn("← Voltar","painel")}</div>${inspeciona()?`<form id="pvag" class="painel pvfields"><label>Data prevista<input name="dia" type="date" min="${hoje()}" required value="${hoje()}"></label>${fleet({},true)}<label>Equipamento<select name="tipo">${options(types)}</select></label><label>Técnico previsto<input name="tecnico" maxlength="120"></label><button>Agendar</button></form>`:''}<div class="painel">${tabela(['Prevista','Frota','Tipo','Técnico','Situação','Ação'],pending.map(x=>`<tr><td>${dataBR(x.dia)}</td><td>${E(x.frota)}</td><td>${E(x.tipo)}</td><td>${E(x.tecnico)}</td><td>${x.dia<hoje()?'Atrasada':'Agendada'}</td><td>${inspeciona()?btn('Avaliar',`start('${x.tipo}','${x.id}')`)+btn('Cancelar',`cancel('${x.id}')`,'alt'):'—'}</td></tr>`))}</div>`;
  if($('pvag'))$('pvag').onsubmit=e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));save({...x,frota:x.frota.toUpperCase(),id:crypto.randomUUID(),prevista:x.dia,origem:'Programada',estado:'Agendada',itens:[]},'agenda')}
 }
 function cancel(id){if(confirm('Cancelar este agendamento?'))save({...by(id),estado:'Cancelada'},'agenda')}
