@@ -7,7 +7,7 @@
 <meta name="viewport"
 content="width=device-width, initial-scale=1.0">
 
-<title>RUBI-SA | Gestão de Frota</title>
+<title>Gestão de Frota</title>
 
 <style>
 
@@ -921,8 +921,8 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <header>
 
     <div class="marca">
-        <h1>RUBI-SA</h1>
-        <p>GESTÃO DE FROTA</p>
+        <h1>GESTÃO DE FROTA</h1>
+        <p hidden>GESTÃO DE FROTA</p>
     </div>
 
     <div class="canavial" id="canavial"></div>
@@ -934,7 +934,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    RUBI-SA · Gestão de Frota · Versão 3.5.5 · Acessos · Supabase
+    Gestão de Frota · Versão 3.5.6 · Acessos · Supabase
 </footer>
 
 </div>
@@ -3579,9 +3579,10 @@ const listaEq=()=>Object.values(equipamentos);
 let empresaId='',empresaNome='RUBI-SA',empresas=[],mudanca=0;
 function marcaEmpresa(nome){
  empresaNome=nome;
- document.querySelector('.marca h1').textContent=nome;
- document.title=nome+' | Gestão de Frota';
- document.querySelector('footer').textContent=nome+' · Gestão de Frota · Versão 3.5.5 · Acessos · Supabase';
+ document.querySelector('.marca h1').textContent=nome||'GESTÃO DE FROTA';
+ document.querySelector('.marca p').hidden=!nome;
+ document.title=(nome?nome+' | ':'')+'Gestão de Frota';
+ document.querySelector('footer').textContent=(nome?nome+' · ':'')+'Gestão de Frota · Versão 3.5.6 · Acessos · Supabase';
 }
 async function trocarEmpresa(el){
  const destino=empresas.find(x=>x.id===el.value);
@@ -3597,14 +3598,14 @@ async function trocarEmpresa(el){
  }catch(e){login(e.message)}finally{ocupado=false}
 }
 function login(mensagem=""){
- mudanca++;empresaId='';empresas=[];marcaEmpresa('RUBI-SA');
+ mudanca++;empresaId='';empresas=[];marcaEmpresa('');
  PV.reset();
  clearTimeout(temporizador);
  sessao=null; eu=null; exemplos=[]; comunsMR.clear(); equipe=[]; frotaAtual=""; parametros=[]; registros=[]; planos=[]; equipamentos=Object.create(null);
  registroExibido=null; alterado=false; $("modal").close(); $("detalhes").innerHTML="";
  $("conta").innerHTML=$("menu").innerHTML="";
  $("conteudo").innerHTML=`<form id="acesso" class="painel">
- <small style="color:#497865;font-weight:700;letter-spacing:1.5px">RUBI-SA · GESTÃO DE FROTA</small>
+ <small style="color:#497865;font-weight:700;letter-spacing:1.5px">GESTÃO DE FROTA</small>
  <h2>Acesso à frota</h2><p>Entre com seu usuário e senha.</p>
  <label>Usuário<input id="email" name="username" autocapitalize="none" spellcheck="false" type="text" autocomplete="username" required></label>
  <label>Senha<input id="senha" name="password" type="password" autocomplete="current-password" required></label>
