@@ -951,7 +951,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    Gestão de Frota · Versão 3.7.2 · Supabase
+    Gestão de Frota · Versão 3.7.3 · Supabase
 </footer>
 
 </div>
@@ -1250,6 +1250,31 @@ function menuVoltar(){if(eu?.telas&&!admin()){menuPrincipal();if(tela('mr.painel
 // 04 - TELA INICIAL
 // ===================================================
 
+function administrativasMR(){
+ return admin()?registros.filter(r=>!r.tecnica&&!r.rascunho&&!r.teste&&r.dono===eu.id):[]
+}
+function previaAdministrativaMR(){
+ const lista=administrativasMR();
+ if(!lista.length)return '';
+ const idx=Math.max(0,lista.findIndex(r=>r.id===ultimaPreviaMR));
+ return `<details class="painel" id="previaMR" ${!tecnicasMR().length||ultimaPreviaMR?'open':''}>
+ <summary style="cursor:pointer;font-weight:700;color:#165947;padding:8px 0">Meus lançamentos administrativos · ${lista.length}</summary>
+ <p>Prévia de desgaste. Estes lançamentos ficam separados dos indicadores técnicos.</p>
+ <label>Inspeção<select id="escolherPreviaMR" onchange="mostrarPreviaMR(this.value)">${lista.map((r,i)=>`<option value="${i}" ${i===idx?'selected':''}>Frota ${escapar(r.frota)} · ${dataBR(r.data)} · ${escapar(r.horimetro)} h · #${escapar(r.id.slice(0,8))}</option>`).join('')}</select></label>
+ <div id="resultadoPreviaMR">${resultadoAdministrativoMR(lista[idx])}</div></details>
+ <h3>Indicadores técnicos</h3>`
+}
+let ultimaPreviaMR='';
+function mostrarPreviaMR(i){
+ const r=administrativasMR()[i];
+ if(r){ultimaPreviaMR=r.id;$('resultadoPreviaMR').innerHTML=resultadoAdministrativoMR(r)}
+}
+function resultadoAdministrativoMR(r){
+ const s=resumoMR([r],[]);
+ const dados=[['Medições',s.total,'#1e56a0'],['OK',s.normal,'#15804d'],['Atenção',s.atencao,'#996800'],['Crítico',s.critico,'#bc244b'],['Fora da curva',s.fora,'#995500'],['Sem referência',s.semCurva,'#526478']];
+ return '<div class="cards">'+dados.map(([nome,n,c])=>'<div class="card" style="--cor:'+c+'"><span>'+nome+'</span><strong>'+n+'</strong></div>').join('')+'</div>'+graficosDesgaste([r],false,null,true)
+}
+
 function inicio(){
  if(!eu||!podeSair())return;
  if(!tela('mr.painel')){
@@ -1259,7 +1284,7 @@ function inicio(){
  }
  registroExibido=null;
  menuPrincipal();
- $("conteudo").innerHTML=`<section class="painel">
+ $("conteudo").innerHTML=`${previaAdministrativaMR()}<section class="painel">
  <div class="aviso" id="statusPainel" role="status"></div>
  <div class="cadastro nao-imprimir filtrosMR">
  <label>Buscar frota ou modelo<input id="buscaPainel" type="search" placeholder="Digite a frota ou o modelo"></label>
@@ -2008,7 +2033,7 @@ function novaInspecao(id=null){if(!tela('mr.nova'))return;
             Nova inspeção de material rodante
         </h2>
 
-        ${admin()?'<p class="aviso">Inspeções administrativas ficam fora do painel e dos relatórios técnicos.</p>':""}
+        ${admin()?'<p class="aviso">Você verá uma prévia após finalizar. Os indicadores técnicos permanecem separados.</p>':""}
         <form id="formulario" novalidate>
 
             <section class="painel">
@@ -2552,11 +2577,11 @@ async function salvarInspecao(rascunho,id){
     if(gravado==='local'){alterado=false;inicio();window.scrollTo(0,0);return}
     alterado=false;
     frotaAtual=frota;
-
+    if(admin()&&!rascunho)ultimaPreviaMR=registro.id;
     alert(
         rascunho
         ?"Rascunho salvo com sucesso."
-        :admin()?"Inspeção administrativa salva. Apenas as finalizações técnicas entram no painel e nos relatórios.":"Inspeção finalizada. Consulte o relatório para revisar as leituras."
+        :admin()?"Inspeção administrativa salva. Confira os indicadores em Meus lançamentos administrativos.":"Inspeção finalizada. Consulte o relatório para revisar as leituras."
     );
 
     if(rascunho){
@@ -3024,7 +3049,7 @@ function desgastePorGrupo(lista,teste=false,catalogo=null){
  const ordem=map=>Array.from(map.values()).sort((a,b)=>(media(b)??-1)-(media(a)??-1)||a.nome.localeCompare(b.nome,"pt-BR",{numeric:true}));
  return {geral,f:ordem(frotas),p:ordem(pecas),media}
 }
-function graficosDesgaste(lista,teste,catalogo=null){
+function graficosDesgaste(lista,teste,catalogo=null,previa=false){
  const maxReferencia=80;
  const {geral:g,f,p,media}=desgastePorGrupo(lista,teste,catalogo);
  const verde="#103e35",a="#00836d",cinza="#506578",azul="#275985",ouro="#efc15f";
@@ -3042,7 +3067,7 @@ function graficosDesgaste(lista,teste,catalogo=null){
  const caixa=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
  const svg=(w,h,t,s)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+escapar(t)+'" font-family="Arial, sans-serif" style="width:100%;display:block"><title>'+escapar(t)+'</title>'+s+'</svg>';
  const com=f.filter(v=>v.n).length;
- let topo=caixa(0,0,1240,144,verde,16)+texto(28,34,empresaNome+"    /    MATERIAL RODANTE",14,ouro,700)+texto(28,77,"Desgaste das esteiras",30,"white",700)+texto(28,112,(teste?"SIMULAÇÃO":"HISTÓRICO")+"    •    "+lista.length+(lista.length===1?" inspeção":" inspeções")+"    •    "+f.length+(f.length===1?" frota":" frotas"),16,"#d3e8df");
+ let topo=caixa(0,0,1240,144,verde,16)+texto(28,34,empresaNome+"    /    MATERIAL RODANTE",14,ouro,700)+texto(28,77,"Desgaste das esteiras",30,"white",700)+texto(28,112,(previa?"PRÉVIA":teste?"SIMULAÇÃO":"HISTÓRICO")+"    •    "+lista.length+(lista.length===1?" inspeção":" inspeções")+"    •    "+f.length+(f.length===1?" frota":" frotas"),16,"#d3e8df");
  [["Desgaste médio",fmt(media(g))],["Pico medido",fmt(g.max)],["Leituras com %",g.total?g.n+" / "+g.total:"—"],["Frotas com %",g.total?com+" / "+f.length:"—"]].forEach(([k,v],i)=>{
   const x=454+197*i;
   topo+=caixa(x-22,32,1,80,"#427064")+texto(x,54,k,16,"#d3e8df")+texto(x,98,v,30,"white",700)
@@ -3136,6 +3161,7 @@ function indicadores(){if(!tela('mr.indicadores'))return;
         <h2 class="titulo">
             Indicadores de manutenção
         </h2>
+        ${previaAdministrativaMR()}
         ${painelResumoMR(lista,lista.flatMap(servicosMR))}
 
         <div class="cards">
@@ -3682,7 +3708,7 @@ function marcaEmpresa(nome){
  document.querySelector('.marca h1').textContent=nome||'GESTÃO DE FROTA';
  document.querySelector('.marca p').hidden=!nome;
  document.title=(nome?nome+' | ':'')+'Gestão de Frota';
- document.querySelector('footer').textContent=(nome?nome+' · ':'')+'Gestão de Frota · Versão 3.7.2 · Supabase';
+ document.querySelector('footer').textContent=(nome?nome+' · ':'')+'Gestão de Frota · Versão 3.7.3 · Supabase';
 }
 async function trocarEmpresa(el){
  const destino=empresas.find(x=>x.id===el.value);
@@ -3698,7 +3724,7 @@ async function trocarEmpresa(el){
  }catch(e){login(e.message)}finally{ocupado=false}
 }
 let contaOffline="";
-function login(mensagem=""){Campo.reset();
+function login(mensagem=""){ultimaPreviaMR="";Campo.reset();
  mudanca++;empresaId='';empresas=[];marcaEmpresa('');
  PV.reset();
  clearTimeout(temporizador);
