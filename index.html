@@ -951,7 +951,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    Gestão de Frota · Versão 3.7.3 · Supabase
+    Gestão de Frota · Versão 3.7.4 · Supabase
 </footer>
 
 </div>
@@ -1251,14 +1251,14 @@ function menuVoltar(){if(eu?.telas&&!admin()){menuPrincipal();if(tela('mr.painel
 // ===================================================
 
 function administrativasMR(){
- return admin()?registros.filter(r=>!r.tecnica&&!r.rascunho&&!r.teste&&r.dono===eu.id):[]
+ return admin()?registros.filter(r=>!r.tecnica&&!r.rascunho&&!r.teste):[]
 }
 function previaAdministrativaMR(){
  const lista=administrativasMR();
  if(!lista.length)return '';
  const idx=Math.max(0,lista.findIndex(r=>r.id===ultimaPreviaMR));
  return `<details class="painel" id="previaMR" ${!tecnicasMR().length||ultimaPreviaMR?'open':''}>
- <summary style="cursor:pointer;font-weight:700;color:#165947;padding:8px 0">Meus lançamentos administrativos · ${lista.length}</summary>
+ <summary style="cursor:pointer;font-weight:700;color:#165947;padding:8px 0">Lançamentos administrativos · ${lista.length}</summary>
  <p>Prévia de desgaste. Estes lançamentos ficam separados dos indicadores técnicos.</p>
  <label>Inspeção<select id="escolherPreviaMR" onchange="mostrarPreviaMR(this.value)">${lista.map((r,i)=>`<option value="${i}" ${i===idx?'selected':''}>Frota ${escapar(r.frota)} · ${dataBR(r.data)} · ${escapar(r.horimetro)} h · #${escapar(r.id.slice(0,8))}</option>`).join('')}</select></label>
  <div id="resultadoPreviaMR">${resultadoAdministrativoMR(lista[idx])}</div></details>
@@ -1272,7 +1272,7 @@ function mostrarPreviaMR(i){
 function resultadoAdministrativoMR(r){
  const s=resumoMR([r],[]);
  const dados=[['Medições',s.total,'#1e56a0'],['OK',s.normal,'#15804d'],['Atenção',s.atencao,'#996800'],['Crítico',s.critico,'#bc244b'],['Fora da curva',s.fora,'#995500'],['Sem referência',s.semCurva,'#526478']];
- return '<div class="cards">'+dados.map(([nome,n,c])=>'<div class="card" style="--cor:'+c+'"><span>'+nome+'</span><strong>'+n+'</strong></div>').join('')+'</div>'+graficosDesgaste([r],false,null,true)
+ return '<button class="nao-imprimir" onclick="relatorio(this.dataset.id)" data-id="'+escapar(r.id)+'">Ver relatório</button><div class="cards">'+dados.map(([nome,n,c])=>'<div class="card" style="--cor:'+c+'"><span>'+nome+'</span><strong>'+n+'</strong></div>').join('')+'</div>'+graficosDesgaste([r],false,null,true)
 }
 
 function inicio(){
@@ -2581,7 +2581,7 @@ async function salvarInspecao(rascunho,id){
     alert(
         rascunho
         ?"Rascunho salvo com sucesso."
-        :admin()?"Inspeção administrativa salva. Confira os indicadores em Meus lançamentos administrativos.":"Inspeção finalizada. Consulte o relatório para revisar as leituras."
+        :admin()?"Inspeção administrativa salva. Confira os indicadores em Lançamentos administrativos.":"Inspeção finalizada. Consulte o relatório para revisar as leituras."
     );
 
     if(rascunho){
@@ -2607,7 +2607,7 @@ function historico(){if(!tela('mr.historico'))return;
         <h2 class="titulo">
             Histórico de inspeções
         </h2>
-        <p class="ajuda">Inspeções finalizadas pelo técnico.</p>
+        <p class="ajuda">${admin()?'Inspeções técnicas e administrativas finalizadas.':'Inspeções finalizadas pelo técnico.'}</p>
 
         <section class="painel">
 
@@ -2704,7 +2704,7 @@ function listarHistorico(){
     const inicio=$("dataInicial").value;
     const fim=$("dataFinal").value;
 
-    const lista=tecnicasMR().filter(r=>
+    const lista=finalizadasMR().filter(r=>
 
         !r.rascunho &&
         r.frota.includes(f) &&
@@ -2752,7 +2752,7 @@ function listarHistorico(){
 
                         <tr>
 
-                            <td>#${r.numero}</td>
+                            <td>#${r.numero}${!r.tecnica&&admin()?" · Administrativa":""}</td>
 
                             <td>${dataBR(r.data)}</td>
 
@@ -2804,14 +2804,14 @@ function cabecalhoFrotaMR(frota,teste=false){
  return `<div class="linha entre"><h3>Detalhamento por frota</h3>
  ${teste?"":`<label class="busca nao-imprimir">Frota<select id="frotaBusca" onchange="trocarFrotaMR(this.value)">${frotasMR().map(f=>`<option ${f===frota?"selected":""}>${escapar(f)}</option>`).join("")}</select></label>`}</div>`
 }
-function abrirUltimoRelatorio(lista=tecnicasMR(),frotas=frotasMR()){if(!tela('mr.relatorio'))return;
+function abrirUltimoRelatorio(lista=finalizadasMR(),frotas=frotasMR()){if(!tela('mr.relatorio'))return;
  if(!leituraMR())return;
  const frota=frotas.includes(frotaAtual)?frotaAtual:lista[0]?.frota||frotas[0]||frotasMR()[0];
  trocarFrotaMR(frota)
 }
 function trocarFrotaMR(frota){if(!tela("mr.relatorio"))return;
  if(!leituraMR())return;
- const r=tecnicasMR().find(x=>x.frota===frota);
+ const r=finalizadasMR().find(x=>x.frota===frota);
  if(r)return relatorio(r.id);
  if(!podeSair())return;
  registroExibido=null;
@@ -2848,7 +2848,8 @@ let exemplos=[];
 const leituraMR=()=>inspeciona()||eu?.perfil==="consulta";
 const amostras=()=>admin()?exemplos:[];
 const tecnicasMR=()=>leituraMR()?registros.filter(r=>r.tecnica===true&&!r.rascunho&&!r.teste):[];
-const relatoriosMR=()=>tecnicasMR().concat(amostras());
+const finalizadasMR=()=>admin()?registros.filter(r=>!r.rascunho&&!r.teste):tecnicasMR();
+const relatoriosMR=()=>finalizadasMR().concat(amostras());
 const amostraMR=x=>({...x.dados,id:x.id,frota:x.frota,servico:x.servico,teste:true,rascunho:false});
 const servicosMR=r=>r.teste?(r.servico?[r.servico]:[]):planos.filter(p=>p.inspecao_id===r.id);
 async function testesMR(){
@@ -2938,7 +2939,7 @@ function relatorio(id){if(!tela('mr.relatorio'))return;
         </div>
 
         <h2 class="titulo">
-            ${r.teste?"TESTE · ":""}Relatório de inspeção · Frota ${escapar(r.frota)}
+            ${r.teste?"TESTE · ":!r.tecnica?"ADMINISTRATIVA · ":""}Relatório de inspeção · Frota ${escapar(r.frota)}
         </h2>
 
         <section class="painel">
@@ -3408,7 +3409,7 @@ function pdfInspecao(r,jpeg){
  function start(label){
   if(page)pages.push(page);
   page="";box(34,30,527,56,green);box(34,86,527,3,"0.79 0.62 0.14");
-  txt(47,55,empresaNome,18,true,white);txt(47,73,(r.teste?"TESTE FICTÍCIO   /   ":"MATERIAL RODANTE   /   ")+label,9,true,white,295);
+  txt(47,55,empresaNome,18,true,white);txt(47,73,(r.teste?"TESTE FICTÍCIO   /   ":!r.tecnica?"ADMINISTRATIVA   /   ":"MATERIAL RODANTE   /   ")+label,9,true,white,295);
   txt(369,55,"Frota "+r.frota,15,true,white,175);txt(369,73,"Inspeção nº "+r.numero+"   ·   "+dataBR(r.data),10,false,white,175);y=115
  }
  function heading(v){txt(34,y,v,13,true,green);y+=17}
@@ -3501,7 +3502,7 @@ async function baixarPDF(){
  try{
  const jpeg=await renderizarMR(r);
  if(!leituraMR()||registroExibido!==r||!relatoriosMR().includes(r))return;
- baixar((r.teste?"TESTE_RUBISA_":"RUBISA_")+r.frota+"_Inspecao_"+r.numero+".pdf",pdfInspecao(r,jpeg),"application/pdf")
+ baixar((r.teste?"TESTE_RUBISA_":!r.tecnica?"ADMINISTRATIVA_":"RUBISA_")+r.frota+"_Inspecao_"+r.numero+".pdf",pdfInspecao(r,jpeg),"application/pdf")
  }catch{alert("Não foi possível gerar o PDF. Use Imprimir tela e escolha Salvar como PDF.")}
  finally{if(botao){botao.disabled=false;botao.textContent="Baixar PDF A4"}}
 }
@@ -3559,7 +3560,7 @@ function exportarCSV(id){
     ).join("\r\n");
 
     baixar(
-        (r.teste?"TESTE_RUBISA_":"RUBISA_")+r.frota+"_Inspecao_"+r.numero+".csv",
+        (r.teste?"TESTE_RUBISA_":!r.tecnica?"ADMINISTRATIVA_":"RUBISA_")+r.frota+"_Inspecao_"+r.numero+".csv",
         "\uFEFF"+csv,
         "text/csv;charset=utf-8"
     );
@@ -3708,7 +3709,7 @@ function marcaEmpresa(nome){
  document.querySelector('.marca h1').textContent=nome||'GESTÃO DE FROTA';
  document.querySelector('.marca p').hidden=!nome;
  document.title=(nome?nome+' | ':'')+'Gestão de Frota';
- document.querySelector('footer').textContent=(nome?nome+' · ':'')+'Gestão de Frota · Versão 3.7.3 · Supabase';
+ document.querySelector('footer').textContent=(nome?nome+' · ':'')+'Gestão de Frota · Versão 3.7.4 · Supabase';
 }
 async function trocarEmpresa(el){
  const destino=empresas.find(x=>x.id===el.value);
@@ -3866,7 +3867,7 @@ async function sincronizar(){
  eu=p;
  for(const k of ['historico','relatorio','nova'])document.body.classList.toggle('ocultarMR'+k,!tela('mr.'+k));
  PV.setup(un.nome); equipamentos=catalogo; registros=lista.filter(Boolean).reverse(); planos=tarefas;
- if(entradaMR||!Object.hasOwn(equipamentos,frotaAtual))frotaAtual=tecnicasMR()[0]?.frota||eqs[0]?.frota||"";
+ if(entradaMR||!Object.hasOwn(equipamentos,frotaAtual))frotaAtual=finalizadasMR()[0]?.frota||eqs[0]?.frota||"";
  $("conta").innerHTML=`<b>${empresas.length>1?'':escapar(un.nome)+' · '}${escapar(p.nome)} · ${escapar(p.perfil)}</b>
  <span>${ins.length!==registros.length?"Atenção! Há inspeções incompatíveis fora da lista. ":""}Atualizado às ${new Date().toLocaleTimeString("pt-BR")}</span>
  <button onclick="PV.refresh()">Atualizar</button><button onclick="sair()">Sair</button>`;
@@ -3976,7 +3977,7 @@ function plano(origem=null){if(!tela('mr.plano'))return;
  <button>Programar</button></form>`:""}</section>
  <section class="painel">${tabela(["Frota","Componente","Serviço","Prioridade","Previsão","Horas","Situação"],planos.map(p=>{
  const eq=listaEq().find(e=>e.id===p.equipamento_id);
- const origemVisivel=p.inspecao_id&&tecnicasMR().find(r=>r.id===p.inspecao_id&&r.frota===eq?.frota&&!r.rascunho);
+ const origemVisivel=p.inspecao_id&&finalizadasMR().find(r=>r.id===p.inspecao_id&&r.frota===eq?.frota&&!r.rascunho);
  return `<tr><td>${escapar(eq?.frota)}${origemVisivel?`<br><button onclick="relatorio('${origemVisivel.id}')">Inspeção nº ${origemVisivel.numero}</button>`:""}</td><td>${escapar(p.componente)}</td><td>${escapar(p.descricao)}</td><td>${escapar(p.prioridade)}</td><td>${dataBR(p.data_prevista)}${atrasada(p)?'<br><b style="color:#b42318">Em atraso</b>':""}</td><td>${p.horimetro_previsto??"—"}</td><td>${escapar(p.status)}${admin()?`<br><button onclick="etapa('${p.id}')">${p.status==="Pendente"?"Iniciar":p.status==="Concluída"?"Reabrir":"Concluir"}</button>`:""}</td></tr>`
  }))}</section>`;
  if(origem&&$("plan")){
