@@ -1,7 +1,7 @@
-const cacheName='frota-shell-3.7.6',home=new URL('./',self.location).href;
+const cacheName='frota-shell-3.7.7',home=new URL('./',self.location).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const r=await fetch(home,{cache:'reload'});
- if(!r.ok||!(await r.clone().text()).includes('Versão 3.7.6'))throw Error('Versão indisponível');
+ if(!r.ok||!(await r.clone().text()).includes('Versão 3.7.7'))throw Error('Versão indisponível');
  await (await caches.open(cacheName)).put(home,r);
  await self.skipWaiting()
 })()));

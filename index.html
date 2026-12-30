@@ -888,7 +888,14 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 .pv .pvChoices .good:before{content:"✓ "}.pv .pvChoices .bad:before{content:"⚠ "}
 .pv .pvChoices b{width:100%;font-size:12px}
 .pv .pvcheck .pvrow>span{font-size:15px}
-.pv .pvcheck .pvrow .pvdef{flex-basis:100%}
+.pv .pvcheck .pvrow .pvdef{flex-basis:100%;grid-template-columns:1.3fr 1.65fr 1fr 1fr 1.6fr}
+.pvdef input[type=file]{background:white;display:block;max-width:100%;width:100%;color:#182940;font-size:13px;padding:8px}
+.pvEvidence{display:block;margin:6px 0;max-width:100%;width:128px;max-height:105px;object-fit:contain;cursor:zoom-in;border-radius:6px}
+.pvEvidence.enlarged{width:100%;max-height:70vh;cursor:zoom-out}
+.pvPhoto button{font-size:12px;padding:5px 8px}
+@media(max-width:1150px){.pv .pvcheck .pvrow .pvdef{grid-template-columns:repeat(2,minmax(0,1fr))}.pvPhoto{grid-column:1/-1}}
+@media(max-width:720px){.pv .pvcheck .pvrow .pvdef{grid-template-columns:1fr}}
+@media print{.pvEvidence{width:200px;max-height:175px;break-inside:avoid}}
 .pv .pvtitle button,.ib td button{margin:2px}
 .pv .ibFilter{grid-template-columns:repeat(5,minmax(0,1fr))}
 .ib #ibResults td:last-child{min-width:130px}
@@ -1023,7 +1030,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    Gestão de Frota · Versão 3.7.6 · Supabase
+    Gestão de Frota · Versão 3.7.7 · Supabase
 </footer>
 
 </div>
@@ -3802,7 +3809,7 @@ function marcaEmpresa(nome){
  document.querySelector('.marca h1').textContent=nome||'GESTÃO DE FROTA';
  document.querySelector('.marca p').hidden=!nome;
  document.title=(nome?nome+' | ':'')+'Gestão de Frota';
- document.querySelector('footer').textContent=(nome?nome+' · ':'')+'Gestão de Frota · Versão 3.7.6 · Supabase';
+ document.querySelector('footer').textContent=(nome?nome+' · ':'')+'Gestão de Frota · Versão 3.7.7 · Supabase';
 }
 async function trocarEmpresa(el){
  const destino=empresas.find(x=>x.id===el.value);
@@ -4591,7 +4598,7 @@ async function go(p='painel',refresh=false){
  if(!loaded||refresh||navigator.onLine&&['rel','os','painel','agenda'].includes(p)){
  root.innerHTML='<div class="painel">Atualizando preventivas…</div>';
  try{
- const result=await todas('preventivas?select=*&usina_id=eq.'+eu.usina_id+'&order=dia.desc,id.asc');
+ const result=await todas('preventivas_lista?select=*&usina_id=eq.'+eu.usina_id+'&order=dia.desc,id.asc');
  if(token!==seq)return;
  rows=result.sort((a,b)=>b.dia.localeCompare(a.dia)||String(b.atualizado).localeCompare(String(a.atualizado)));cfg=rows.find(x=>x.estado==='Config');loaded=true
  }catch(e){if(token!==seq)return;root.innerHTML='<div class="painel">Sem conexão com as preventivas. '+E(e.message)+' '+btn('Tentar novamente',"go('painel',true)")+' '+(inspeciona()?btn('Abrir oficina local','offline()'):'')+'</div>';return}
@@ -4694,7 +4701,7 @@ function agendaRefresh(clear=false){
  if(clear)$('pvFilters').innerHTML=issueFilters()
 }
 function issueRows(){
- return all().flatMap(x=>x.itens.map((i,j)=>({id:x.id,j,frota:x.frota,dia:x.dia,especialidade:x.tipo,item:i.n,oficina:i.esp,obs:i.obs,os:i.os,crit:i.crit,estado:action(i)?(i.os||i.acao?'Em andamento':'Pendente'):i.s==='Ajustado'?'Resolvido':i.s})))
+ return all().flatMap(x=>x.itens.map((i,j)=>({id:x.id,j,frota:x.frota,dia:x.dia,especialidade:x.tipo,item:i.n,oficina:i.esp,obs:i.obs,os:i.os,crit:i.crit,estado:action(i)?(i.os||i.acao||i.status==='Em andamento'?'Em andamento':'Pendente'):i.s==='Ajustado'?'Resolvido':i.s})))
 }
 function issueFilters(){
  const q=filter,entries=issueRows(),levels=[...crit].reverse(),states=['Pendente','Em andamento','Resolvido','OK','N/A'],unique=a=>[...new Set(a.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
@@ -4729,7 +4736,7 @@ async function updateAgenda(){
  const target=$('agendaList'),stamp=seq;
  if(!target||!navigator.onLine||ocupado||!eu||!tela('pv.agenda'))return;
  try{
- const result=await todas('preventivas?select=*&usina_id=eq.'+eu.usina_id+'&order=dia.desc,id.asc');
+ const result=await todas('preventivas_lista?select=*&usina_id=eq.'+eu.usina_id+'&order=dia.desc,id.asc');
  if(!target.isConnected||stamp!==seq||ocupado)return;
  rows=result;agendaRefresh();$('pvSchedules').innerHTML=schedules()
  }catch{}
@@ -4743,10 +4750,23 @@ function agenda(){
  if($('pvag'))$('pvag').onsubmit=e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));save({...x,frota:x.frota.trim().toUpperCase(),id:crypto.randomUUID(),prevista:x.dia,origem:'Programada',estado:'Agendada',itens:[]},'agenda')}
 }
 function cancel(id){if(confirm('Cancelar este agendamento?'))save({...by(id),estado:'Cancelada'},'agenda')}
-function start(tipo,id,origem='Programada'){if(!tela('pv.nova'))return;
+async function completePV(id){
+ const row=by(id);
+ if(!row?.com_foto)return row;
+ const token=seq;
+ try{
+ const [full]=await api('preventivas?select=*&id=eq.'+id+'&usina_id=eq.'+eu.usina_id+'&versao=eq.'+row.versao);
+ if(token!==seq)return;
+ if(!full||full.id!==id)throw Error('Atualize a lista antes de abrir a inspeção.');
+ return full
+ }catch(e){if(token===seq)alert('Falha ao carregar a inspeção. '+e.message)}
+}
+async function start(tipo,id,origem='Programada'){if(!tela('pv.nova'))return;
  if(!inspeciona()||!podeSair())return;
  if(id&&drafts().some(x=>x.id===id))return resume(id);
- cur=id?structuredClone(by(id)):{id:crypto.randomUUID(),tipo,origem,frota:'',tecnico:''};
+ const original=id?await completePV(id):null;
+ if(id&&!original)return;
+ cur=id?structuredClone(original):{id:crypto.randomUUID(),tipo,origem,frota:'',tecnico:''};
  if(!id){++seq;mark('nova')}
  if(!cur.itens?.length){cur.itens=base(tipo);cur.dia=hoje()}
  form()
@@ -4786,15 +4806,41 @@ function form(){
  save({...x,frota:x.frota.toUpperCase(),tecnico:x.tecnico.trim(),estado:'Finalizada'},destino)
  }
 }
+function evidence(i){
+ return typeof i.foto==='string'&&i.foto.startsWith('data:image/jpeg;base64,')?`<img class="pvEvidence" src="${E(i.foto)}" alt="Evidência de ${E(i.n)}" tabindex="0" onclick="this.classList.toggle('enlarged')" onkeydown="if(event.key==='Enter'){event.preventDefault();this.click()}">`:''
+}
+function preview(j){
+ const i=cur.itens[j],box=$('pvPhoto'+j);
+ box.innerHTML=evidence(i)+(i.foto?btn('Remover foto','removePhoto('+j+')','alt'):'')
+}
+function removePhoto(j){
+ delete cur.itens[j].foto;
+ $('pvFile'+j).value='';preview(j);stash()
+}
+async function attach(j,input){
+ const file=input.files[0],item=cur.itens[j],form=input.form;
+ if(!file)return;
+ const box=$('pvPhoto'+j);
+ form.inert=true;box.textContent='Preparando foto…';
+ try{
+ const photo=await IBM.file(file,false,100000);
+ if(!input.isConnected||cur?.itens[j]!==item)return;
+ if(!photo)throw Error('Arquivo vazio.');
+ item.foto=photo;stash()
+ }catch(err){input.value='';alert(err.message)}
+ finally{form.inert=false;if(input.isConnected&&cur?.itens[j]===item)preview(j)}
+}
 function line(j){
  $("pvitem"+j).classList.toggle("pvfail",action(cur.itens[j]));
  const i=cur.itens[j],attr=k=>`data-j="${j}" data-field="${k}"`,sel=(k,n,a)=>`<label>${n}<select required ${attr(k)}><option value="">Selecione…</option>${options([...new Set([...a,...(i[k]?[i[k]]:[])])],i[k])}</select></label>`;
  $('pvitem'+j).innerHTML=`<span>${E(i.n)}</span><div class="pvChoices">${['OK','NÃO','N/A'].map((v,k)=>`<button type="button" class="${['good','bad','na'][k]}${i.s===v?' chosen':''}" aria-pressed="${i.s===v}" onclick="PV.answer(${j},'${v}')">${['OK','Não conforme','N/A'][k]}</button>`).join('')}${i.s==='Ajustado'?'<b> Ajustado</b>':''}</div>
- ${action(i)?`<div class="pvfields pvdef">${sel('d','Informe o defeito',cfg?.itens||def)}${sel('esp','Oficina responsável',spec)}${sel('crit','Criticidade',crit)}<label>Detalhes adicionais<textarea rows="2" maxlength="350" ${attr('obs')} placeholder="Opcional">${E(i.obs)}</textarea></label></div>`:''}`
+ ${action(i)?`<div class="pvfields pvdef">${sel('d','Informe o defeito',cfg?.itens||def)}${sel('esp','Oficina responsável',spec)}${sel('crit','Criticidade',crit)}<label>Status<select ${attr('status')}>${options(['Pendente','Em andamento'],i.os||i.acao?'Em andamento':i.status)}</select></label><div class="pvPhoto"><label>Evidência<input id="pvFile${j}" type="file" accept="image/*" onchange="PV.attach(${j},this)"></label><div id="pvPhoto${j}"></div></div><label>Detalhes adicionais<textarea rows="2" maxlength="350" ${attr('obs')} placeholder="Descreva o problema...">${E(i.obs)}</textarea></label></div>`:''}`
+ if(action(i))preview(j)
 }
 function answer(j,s){
  const i=cur.itens[j];if(i.s===s)s='';
  if(i.s==='Ajustado'&&!confirm('Substituir o registro de ajuste deste item?'))return;
+ if(i.foto&&s!=='NÃO'&&!confirm('A foto será removida deste item. Continuar?'))return;
  if(s!=='NÃO'||i.s==='Ajustado')cur.itens[j]={n:i.n,g:i.g,s};else i.s=s;
  line(j);stash()
 }
@@ -4827,11 +4873,11 @@ function results(){
 
 
 }
-function repair(id,j){
+async function repair(id,j){
  if(page==='agenda'?!tela('pv.agenda'):!tela('pv.os'))return;
- const x=structuredClone(by(id)),i=x?.itens?.[j];
+ const x=structuredClone(await completePV(id)),i=x?.itens?.[j];
  if(!i||x.estado!=='Finalizada')return;
- const info=`<p>${dataBR(x.dia)} · ${E(unit)} · ${E(x.tipo)} · ${E(x.tecnico)}</p><p>${E(i.g)} · ${E(i.d)} · ${E(i.crit)}</p><p>Oficina responsável · ${E(i.esp||'—')}</p><p class="multiline">Detalhes adicionais · ${E(i.obs||'—')}</p>`;
+ const info=`<p>${dataBR(x.dia)} · ${E(unit)} · ${E(x.tipo)} · ${E(x.tecnico)}</p><p>${E(i.g)} · ${E(i.d)} · ${E(i.crit)}</p><p>Oficina responsável · ${E(i.esp||'—')}</p><p class="multiline">Detalhes adicionais · ${E(i.obs||'—')}</p>${evidence(i)}`;
  if(!tela('pv.os')||!inspeciona()||!action(i)){
  root.innerHTML=`<section class="painel">${goBtn('← Voltar',page)}<h2>${E(x.frota)} / ${E(i.n)}</h2>${info}<p>O.S. · ${E(i.os||'—')} · ${E(i.resp)} · ${E(i.acao)}</p></section>`;return
  }
@@ -4858,16 +4904,16 @@ async function versions(id){if(!tela('pv.rel'))return;
  }
  }catch(e){box.textContent='Não foi possível carregar as versões. '+e.message}
 }
-function view(id,snapshot){if(!tela('pv.rel'))return;
- const x=snapshot||by(id);if(!x)return;
+async function view(id,snapshot){if(!tela('pv.rel'))return;
+ const x=snapshot||await completePV(id);if(!x)return;
  window.scrollTo(0,0);
  root.innerHTML=`<div class="pvtitle"><h2>Auditoria preventiva · #${id.slice(0,8)} · Versão ${+x.versao}</h2><div>${btn('Voltar','render()')} ${btn('Versões salvas',`versions('${id}')`,'alt')} <button onclick="window.print()">Imprimir / PDF</button></div></div><div class="nao-imprimir" id="pvversions" data-v="${+x.versao}"></div><div class="painel"><h2>Frota ${E(x.frota)} · ${E(x.tipo)}</h2><p>${E(unit)} · ${E(x.origem)} · ${dataBR(x.dia)} · Técnico <b>${E(x.tecnico)}</b>${x.atualizado?' · Salvo em '+new Date(x.atualizado).toLocaleString('pt-BR'):''} ${x.prevista?' · Prevista para '+dataBR(x.prevista):''}</p>
  ${cards([['Aplicáveis',x.itens.filter(i=>i.s!=='N/A').length],['N/A',x.itens.filter(i=>i.s==='N/A').length],['Conformes / ajustados',x.itens.filter(i=>['OK','Ajustado'].includes(i.s)).length],['Pendências ativas',count(x)]])}
  <h3>Detalhamento da inspeção</h3>
- ${tabela(['Item de verificação','Avaliação','Diagnóstico e manutenção'],x.itens.map((i,j)=>`${x.itens[j-1]?.g!==i.g?'<tr><th colspan="3">'+E(i.g)+'</th></tr>':''}<tr><td>${E(i.n)}</td><td class="${action(i)?'pvred':i.s==='N/A'?'':'pvgreen'}">${E(i.s)}</td><td>${E([i.d,i.esp,i.crit,i.obs,i.os&&'OS '+i.os,i.resp,i.acao,i.fim&&dataBR(i.fim)].filter(Boolean).join(' · '))}</td></tr>`))}
+ ${tabela(['Item de verificação','Avaliação','Diagnóstico e manutenção'],x.itens.map((i,j)=>`${x.itens[j-1]?.g!==i.g?'<tr><th colspan="3">'+E(i.g)+'</th></tr>':''}<tr><td>${E(i.n)}</td><td class="${action(i)?'pvred':i.s==='N/A'?'':'pvgreen'}">${E(i.s)}</td><td>${E([i.d,i.esp,i.crit,i.obs,i.os&&'OS '+i.os,i.resp,i.acao,i.fim&&dataBR(i.fim)].filter(Boolean).join(' · '))}${evidence(i)}</td></tr>`))}
  </div>`
 }
-return {clearIssues,moveIssues,versions,setup,go,offline,reset,find,start,resume,discard,answer,view,render,repair,cancel,refresh:()=>page==='ibm'&&document.querySelector('.ag')?IBM.go('programacao'):page==='mr'?atualizar():go(page==='nova'?'painel':page,true)}
+return {attach,removePhoto,clearIssues,moveIssues,versions,setup,go,offline,reset,find,start,resume,discard,answer,view,render,repair,cancel,refresh:()=>page==='ibm'&&document.querySelector('.ag')?IBM.go('programacao'):page==='mr'?atualizar():go(page==='nova'?'painel':page,true)}
 })();
 
 const IBM=(()=>{
@@ -5006,12 +5052,23 @@ function answer(i,button){
  el.hidden=el.disabled=field.value!=='NOK';alterado=true;
  $('ibProgress').textContent=root.querySelectorAll('.ibLine [aria-pressed=true]').length+' / '+items.length+' itens'
 }
-async function file(f,pdf=false){
+async function file(f,pdf=false,limit=Infinity){
  if(!f?.size)return null;
  if(pdf){if(f.size>3145728||await f.slice(0,5).text()!=='%PDF-')throw Error('Anexe um PDF de até 3 MB.');return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=()=>rej(Error('Falha ao ler PDF.'));r.readAsDataURL(f)})}
  if(f.size>16777216)throw Error('Use uma imagem de até 16 MB.');
  let img=await createImageBitmap(f).catch(()=>{throw Error('Imagem inválida. Use JPG ou PNG.')});
- const c=document.createElement('canvas'),k=Math.min(1,1050/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();return c.toDataURL('image/jpeg',.78)
+ const c=document.createElement('canvas'),k=Math.min(1,1050/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();
+ let canvas=c;
+ for(let n=0;n<10;n++){
+ for(const quality of [.78,.65,.54]){
+ const result=canvas.toDataURL('image/jpeg',quality);
+ if(result.startsWith('data:image/jpeg;base64,')&&result.length<=limit)return result
+ }
+ const next=document.createElement('canvas');
+ next.width=Math.max(1,Math.floor(canvas.width*.8));next.height=Math.max(1,Math.floor(canvas.height*.8));
+ next.getContext('2d').drawImage(canvas,0,0,next.width,next.height);canvas=next
+ }
+ throw Error('Não foi possível preparar esta foto. Escolha outra imagem.')
 }
 async function save(e){
  e.preventDefault();if(ocupado||!inspeciona())return;
@@ -5074,7 +5131,7 @@ async function edit(i){
  }catch(e){alert(e.message)}
 }
 function back(){if(podeSair()){current=null;if(activeLot)viewLot(shown.findIndex(v=>v.lote===activeLot));else draw()}}
-return {viewLot,leaveLot,open,reset,go,move,edit,back,save,filter,printAll,fleet,spec,answer,dirty:()=>alterado=true}
+return {file,viewLot,leaveLot,open,reset,go,move,edit,back,save,filter,printAll,fleet,spec,answer,dirty:()=>alterado=true}
 })();
 
 async function lerBaseIBM(file){
