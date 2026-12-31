@@ -881,7 +881,9 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 .pvSummary>div:nth-child(3){background:linear-gradient(110deg,#125bc9,#4488f4)}
 .pvSummary>div:nth-child(4){background:linear-gradient(110deg,#007075,#0aa0ab)}
 .pvSummary>div:nth-child(5){background:linear-gradient(110deg,#c31f41,#ef5465)}
-.pvSummary>div:nth-child(6){background:linear-gradient(110deg,#6032b7,#985be4)}
+.pvSummary>div:nth-child(6),#pvCards>div:nth-child(5){background:linear-gradient(110deg,#30343a,#50565d)}
+.pvSummary .checklistIcon{position:absolute;right:9px;top:10px;width:36px;height:36px;opacity:.36;z-index:-1}
+@media(max-width:580px){.pvSummary .checklistIcon{width:29px;height:29px}}
 .pv .pvChoices{display:flex;flex-wrap:wrap;align-items:center;width:49%;gap:4px}
 .pv .pvChoices button{margin:0;flex:1;min-width:0;width:auto;white-space:nowrap;font-size:14px;padding:6px 2px;min-height:40px}
 .pv .pvChoices .bad{flex:2}.pv .pvChoices .na{--ink:#576578}
@@ -1030,7 +1032,7 @@ table.mmcompacta{width:100%;max-width:840px;min-width:0;margin:12px auto 0;table
 <main id="conteudo"></main>
 
 <footer>
-    Gestão de Frota · Versão 3.7.7 · Supabase
+    Gestão de Frota · Versão 3.7.8 · Supabase
 </footer>
 
 </div>
@@ -3809,7 +3811,7 @@ function marcaEmpresa(nome){
  document.querySelector('.marca h1').textContent=nome||'GESTÃO DE FROTA';
  document.querySelector('.marca p').hidden=!nome;
  document.title=(nome?nome+' | ':'')+'Gestão de Frota';
- document.querySelector('footer').textContent=(nome?nome+' · ':'')+'Gestão de Frota · Versão 3.7.7 · Supabase';
+ document.querySelector('footer').textContent=(nome?nome+' · ':'')+'Gestão de Frota · Versão 3.7.8 · Supabase';
 }
 async function trocarEmpresa(el){
  const destino=empresas.find(x=>x.id===el.value);
@@ -4465,7 +4467,7 @@ const Hist=(()=>{
  const bin='<img alt="" width="17" height="17" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAA0CAMAAADypuvZAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAABIUExURZ8BDZ8ADp8ADaAADp8ADp4ADZ4ADqAADZ8ADp4ADp4ADp8ADZ8ADp8ADp8ADp8ADqAADaAADp8ADqABDp8ADqEBDp8ADv///9uXQVsAAAAWdFJOUwAnRZzi9fcTwv6xh+upzPNhafk12U2+lCtgAAAAAWJLR0QXC9aYjwAAAAd0SU1FB+oMHhMeGjl+hGUAAAIJSURBVEjHxVZBgoMgDKwoYEBU0Ob/T92IQGkB9bZzaNEyQGZI0tfrX9GxhO4ppR+4EIILThj6RzQ5AiAiBKCSD0gaYFImYJwA9YONZljWz6N1MN5vtU0wZ7O6AYcnJPwl3UvxnCRtjNwoh5PJwJGncb9my0lziozHF3rFC3j9nfmw9PF8AyGcoNWS/qQy1+wBNP/E2w1fKrfR7R9V5A6T3R7AZju9egAxJSyL//QjP17iO5ffqW6sK1YoiCa3UJsBcR8vMAAOxv6Erm+uM1lpi5cWsb8iKXSseMnowBccOeOylaRMThbX7GycSF5WLm6WOJaHNJQK9zCTiVoyHg5vMWbo4/IxEAq5dvoRBGuTNFbFpalrm1RV3OeHThN+SVTXKorTqeP6XyRgcTRtFdIKYJokqlF7LXtI1GBUhfQGGCuczD6DBcmmY7SMykkhfJNU+iEloyokSrh3jXSsZhvHkztyViUlo0ohqOw26mwKNtsJTxLlTaN3kFEqkNI1CplnERrJxngwqjxe36wFyaj8wp4kVb+uuVFFTEfdrovnzfA/Ue7YaN2wefGg2dliznQ61rdNR/Gaxb5Z+triHUY1qljfuHn+FA7m2tFJB2jp4BU2leJGFuztDn+0UeoCSp01X8XSD842Ob5hxz9GvrOEDu0uW4O0M3eQcLboaVxf15Ble94e9eNb/AHfTiwAhKU5xwAAACV0RVh0ZGF0ZTpjcmVhdGUAMjAyNi0xMi0zMFQxOTozMDoxNiswMDowMBAm4noAAAAldEVYdGRhdGU6bW9kaWZ5ADIwMjYtMTItMzBUMTk6MzA6MTYrMDA6MDBhe1rGAAAAKHRFWHRkYXRlOnRpbWVzdGFtcAAyMDI2LTEyLTMwVDE5OjMwOjI2KzAwOjAwuOF8+gAAAABJRU5ErkJggg==">';
  const cards=pairs=>pairs.map(([k,n],i)=>'<div>'+icon(i)+'<strong>'+Number(n).toLocaleString('pt-BR')+'</strong>'+E(k)+'</div>').join('');
  const view=(cmd,edit=false)=>'<button type="button" class="'+(edit?'hEdit':'hView')+'" title="'+(edit?'Editar':'Ver checklist')+'" aria-label="'+(edit?'Editar':'Ver')+'" onclick="'+E(cmd)+'">'+icon(edit?6:5)+(edit?'':'Ver')+'</button>';
- const status=(n,done,ok)=>n?[n+' '+(n===1?'pendência':'pendências'),'red']:done?[done+' '+(done===1?'ajuste':'ajustes'),'purple']:ok?['100% OK','green']:['N/A','grey'];
+ const status=(n,done,ok)=>n?[n+' '+(n===1?'pendência':'pendências'),'red']:done?[done+' '+(done===1?'correção':'correções'),'purple']:ok?['100% OK','green']:['N/A','grey'];
  const row=(id,date,fleet,type,tech,[note,tone],actions,sub='')=>`<tr><td>#${E(id.slice(0,8))}</td><td>${dataBR(date)}</td><td><b>${E(fleet)}</b></td><td><span class="hType ${/caminh/i.test(type)?'truck':/trator/i.test(type)?'tractor':''}">${E(type||'—')}</span></td><td>${E(tech)}${sub?'<small>'+E(sub)+'</small>':''}</td><td><span class="hPill ${tone}">${E(note)}</span></td><td><div class="hActions">${actions||'—'}</div></td></tr>`;
  const table=rows=>'<div class="hTable">'+tabela(['ID','Data','Frota','Equipamento','Técnicos','Problemas','Ação'],rows)+'</div>';
  const filter=(q,keys,types,extra,reset,submit,id)=>`<form class="hFilter nao-imprimir" id="${id}" ${submit?'onsubmit="'+submit+'"':''}>
@@ -4648,17 +4650,17 @@ function dashboard(){
  const end=items.length?100*ok/items.length:0,mid=items.length?100*(ok+fixed.length)/items.length:0;
  $('dash').innerHTML=`<div class="dprint">${E(unit)} · ${days?dataBR(from)+' a '+dataBR(hoje()):'Todo o período'} · ${E(t||'Todos os equipamentos')}</div>
  <div class="pvSummary">
- ${[['Total preventivas',xs.length,'▦'],['Caminhões',xs.filter(x=>x.tipo===T).length,'▤'],['Colhedoras',xs.filter(x=>x.tipo===C).length,'⚙'],['Tratores',xs.filter(x=>x.tipo===R).length,'✳'],['Não conformidades',pending.length+fixed.length,'⚠'],['Manut. realizadas',fixed.length,'✓']].map(([k,v,icon])=>`<div><i aria-hidden="true">${icon}</i><strong>${v}</strong>${k}</div>`).join('')}
+ ${[['Total preventivas',xs.length,'▦'],['Caminhões',xs.filter(x=>x.tipo===T).length,null],['Colhedoras',xs.filter(x=>x.tipo===C).length,null],['Tratores',xs.filter(x=>x.tipo===R).length,null],['Não conformidades',pending.length+fixed.length,'⚠'],['Manut. realizadas',fixed.length,'✓']].map(([k,v,icon])=>`<div>${icon===null?'<img class="checklistIcon" alt="" src="data:image/png;base64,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">':`<i aria-hidden="true">${icon}</i>`}<strong>${v}</strong>${k}</div>`).join('')}
  </div><div class="dgrid">
  ${kpi('Auditorias programadas',prog,(xs.length-prog)+' de oficina',colors[0])}
  ${kpi('Conformidade inicial',pct,ok+' de '+items.length+' aplicáveis · '+na+' N/A',colors[1])}
  ${kpi('Pendências abertas',pending.length,critical+(critical===1?' crítica':' críticas'),'#c02b48')}
- ${kpi('Tempo médio de ajuste',avg,fixed.length+' itens corrigidos','#6851b7')}
+ ${kpi('Tempo médio de correção',avg,fixed.length+' itens corrigidos','#6851b7')}
  </div>
  <div class="dpanels"><section><h3>Inspeções e condição dos itens</h3>
  <div class="dring"><div style="background:${items.length?`conic-gradient(#00886e ${end}%,#6744ca ${end}% ${mid}%,#de3554 ${mid}%)`:'#e5ebf3'}"><b>${items.length}<small>itens</small></b></div>
  <div>${types.map((a,i)=>bar(a,xs.filter(x=>x.tipo===a).length,xs.length,['#125bd1','#00886e','#6744ca'][i])).join('')}</div></div>
- <div class="dlegend"> <span>● OK ${ok}</span><span>● Ajustados ${fixed.length}</span><span>● Pendentes ${pending.length}</span></div></section>
+ <div class="dlegend"> <span>● OK ${ok}</span><span>● Corrigidos ${fixed.length}</span><span>● Pendentes ${pending.length}</span></div></section>
  <section><h3>Pendências por criticidade</h3>${[...crit].reverse().map((a,i)=>bar(a,pending.filter(x=>x.crit===a).length,pending.length,['#ce2049','#df6022','#e7a500','#009379'][i])).join('')}</section>
  <section><h3>Não conformidades por sistema</h3>${group('g',[...pending,...fixed])||'<p>Sem não conformidades no período.</p>'}<small>Até cinco sistemas, incluindo itens corrigidos.</small></section>
  <section><h3>Agendamentos</h3><p><b>${ag.length}</b> ${ag.length===1?"agendada":"agendadas"} · <b class="pvred">${late}</b> em atraso</p>${ag.slice(0,3).map(x=>`<div class="dline"><b>${E(x.frota)}</b> ${E(x.tipo)} <span class="${x.dia<hoje()?'pvred':''}">${dataBR(x.dia)}</span></div>`).join('')}${tela('pv.agenda')?goBtn('Ver pendências','agenda'):''}</section></div>
@@ -4833,13 +4835,13 @@ async function attach(j,input){
 function line(j){
  $("pvitem"+j).classList.toggle("pvfail",action(cur.itens[j]));
  const i=cur.itens[j],attr=k=>`data-j="${j}" data-field="${k}"`,sel=(k,n,a)=>`<label>${n}<select required ${attr(k)}><option value="">Selecione…</option>${options([...new Set([...a,...(i[k]?[i[k]]:[])])],i[k])}</select></label>`;
- $('pvitem'+j).innerHTML=`<span>${E(i.n)}</span><div class="pvChoices">${['OK','NÃO','N/A'].map((v,k)=>`<button type="button" class="${['good','bad','na'][k]}${i.s===v?' chosen':''}" aria-pressed="${i.s===v}" onclick="PV.answer(${j},'${v}')">${['OK','Não conforme','N/A'][k]}</button>`).join('')}${i.s==='Ajustado'?'<b> Ajustado</b>':''}</div>
+ $('pvitem'+j).innerHTML=`<span>${E(i.n)}</span><div class="pvChoices">${['OK','NÃO','N/A'].map((v,k)=>`<button type="button" class="${['good','bad','na'][k]}${i.s===v?' chosen':''}" aria-pressed="${i.s===v}" onclick="PV.answer(${j},'${v}')">${['OK','Não conforme','N/A'][k]}</button>`).join('')}${i.s==='Ajustado'?'<b> Corrigido</b>':''}</div>
  ${action(i)?`<div class="pvfields pvdef">${sel('d','Informe o defeito',cfg?.itens||def)}${sel('esp','Oficina responsável',spec)}${sel('crit','Criticidade',crit)}<label>Status<select ${attr('status')}>${options(['Pendente','Em andamento'],i.os||i.acao?'Em andamento':i.status)}</select></label><div class="pvPhoto"><label>Evidência<input id="pvFile${j}" type="file" accept="image/*" onchange="PV.attach(${j},this)"></label><div id="pvPhoto${j}"></div></div><label>Detalhes adicionais<textarea rows="2" maxlength="350" ${attr('obs')} placeholder="Descreva o problema...">${E(i.obs)}</textarea></label></div>`:''}`
  if(action(i))preview(j)
 }
 function answer(j,s){
  const i=cur.itens[j];if(i.s===s)s='';
- if(i.s==='Ajustado'&&!confirm('Substituir o registro de ajuste deste item?'))return;
+ if(i.s==='Ajustado'&&!confirm('Substituir o registro de correção deste item?'))return;
  if(i.foto&&s!=='NÃO'&&!confirm('A foto será removida deste item. Continuar?'))return;
  if(s!=='NÃO'||i.s==='Ajustado')cur.itens[j]={n:i.n,g:i.g,s};else i.s=s;
  line(j);stash()
@@ -4862,7 +4864,7 @@ function results(){
  $('pvresults').innerHTML=Hist.table(xs.map(x=>Hist.row(x.id,x.dia,x.frota,x.tipo,x.tecnico,Hist.status(count(x),x.itens.filter(i=>i.s==='Ajustado').length,x.itens.some(i=>i.s==='OK')),Hist.view("PV.view('"+x.id+"')")+(tela('pv.nova')?Hist.view("PV.start('"+x.tipo+"','"+x.id+"')",true):'')+Trash.button('preventiva',x.id,x.frota,x.dia))));
  return
  }
-  const metric=cards([['Pendentes',open],['Tempo médio até ajuste',avg],['Resolvidos',closed.length],['Conformes',items.filter(({i})=>i.s==='OK').length]]);
+  const metric=cards([['Pendentes',open],['Tempo médio até a correção',avg],['Resolvidos',closed.length],['Conformes',items.filter(({i})=>i.s==='OK').length]]);
  const detail=x=>tela('pv.rel')?btn('Ver',`view('${x.id}')`):'';
  const table=tabela(['Data','Frota','Item / Defeito','Oficina responsável','Criticidade','Situação','OS','Ação'],issues.filter(({i})=>!f.status||(f.status==='Pendentes')===action(i)).sort((a,b)=>Number(action(b.i))-Number(action(a.i))||crit.indexOf(b.i.crit)-crit.indexOf(a.i.crit)).map(({x,i,j})=>`<tr><td>${dataBR(x.dia)}</td><td>${E(x.frota)}</td><td>${E(i.n)}<br>${E(i.d)} · ${E(i.obs)}</td><td>${E(i.esp)}</td><td>${E(i.crit)}</td><td class="${action(i)?'pvred':i.s==='N/A'?'':'pvgreen'}">${action(i)?'Pendente':'Resolvido'}</td><td>${E(i.os||'—')}</td><td>${detail(x)} ${action(i)&&inspeciona()?btn('Tratar',`repair('${x.id}',${j})`):''}</td></tr>`));
  $('pvresults').innerHTML=`<p>${E(unit)} · ${E(Object.values(f).filter(Boolean).join(' · ')||'Todo o período')}</p>${metric}
@@ -4881,7 +4883,7 @@ async function repair(id,j){
  if(!tela('pv.os')||!inspeciona()||!action(i)){
  root.innerHTML=`<section class="painel">${goBtn('← Voltar',page)}<h2>${E(x.frota)} / ${E(i.n)}</h2>${info}<p>O.S. · ${E(i.os||'—')} · ${E(i.resp)} · ${E(i.acao)}</p></section>`;return
  }
- root.innerHTML=`<div class="pvtitle">${goBtn("← Voltar",page)}</div><h2>Manutenção · Frota ${E(x.frota)}</h2><form class="painel" id="pvfix"><h3>${E(i.n)}</h3>${info}<div class="pvfields"><label>Ordem de serviço<input name="os" required maxlength="50" value="${E(i.os)}"></label><label>Responsável<input name="resp" required maxlength="100" value="${E(i.resp)}"></label><label>Situação<select name="s"><option value="NÃO">Em andamento</option><option>Ajustado</option></select></label><label>Data da ação<input type="date" required min="${x.dia}" max="${hoje()}" name="fim" value="${hoje()}"></label></div><label>Serviço / ação realizada<textarea name="acao" required maxlength="500">${E(i.acao)}</textarea></label><button>Salvar manutenção</button> ${goBtn('Voltar',['nova','painel'].includes(page)?'painel':page)}</form>`;
+ root.innerHTML=`<div class="pvtitle">${goBtn("← Voltar",page)}</div><h2>Manutenção · Frota ${E(x.frota)}</h2><form class="painel" id="pvfix"><h3>${E(i.n)}</h3>${info}<div class="pvfields"><label>Ordem de serviço<input name="os" required maxlength="50" value="${E(i.os)}"></label><label>Responsável<input name="resp" required maxlength="100" value="${E(i.resp)}"></label><label>Situação<select name="s"><option value="NÃO">Em andamento</option><option value="Ajustado">Corrigido</option></select></label><label>Data da ação<input type="date" required min="${x.dia}" max="${hoje()}" name="fim" value="${hoje()}"></label></div><label>Serviço / ação realizada<textarea name="acao" required maxlength="500">${E(i.acao)}</textarea></label><button>Salvar manutenção</button> ${goBtn('Voltar',['nova','painel'].includes(page)?'painel':page)}</form>`;
  $('pvfix').oninput=()=>alterado=true;
  $('pvfix').onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));if(Object.values(values).some(v=>!v.trim()))return alert('Preencha todos os campos.');Object.assign(i,values);save(x,page)}
 }
@@ -4908,9 +4910,9 @@ async function view(id,snapshot){if(!tela('pv.rel'))return;
  const x=snapshot||await completePV(id);if(!x)return;
  window.scrollTo(0,0);
  root.innerHTML=`<div class="pvtitle"><h2>Auditoria preventiva · #${id.slice(0,8)} · Versão ${+x.versao}</h2><div>${btn('Voltar','render()')} ${btn('Versões salvas',`versions('${id}')`,'alt')} <button onclick="window.print()">Imprimir / PDF</button></div></div><div class="nao-imprimir" id="pvversions" data-v="${+x.versao}"></div><div class="painel"><h2>Frota ${E(x.frota)} · ${E(x.tipo)}</h2><p>${E(unit)} · ${E(x.origem)} · ${dataBR(x.dia)} · Técnico <b>${E(x.tecnico)}</b>${x.atualizado?' · Salvo em '+new Date(x.atualizado).toLocaleString('pt-BR'):''} ${x.prevista?' · Prevista para '+dataBR(x.prevista):''}</p>
- ${cards([['Aplicáveis',x.itens.filter(i=>i.s!=='N/A').length],['N/A',x.itens.filter(i=>i.s==='N/A').length],['Conformes / ajustados',x.itens.filter(i=>['OK','Ajustado'].includes(i.s)).length],['Pendências ativas',count(x)]])}
+ ${cards([['Aplicáveis',x.itens.filter(i=>i.s!=='N/A').length],['N/A',x.itens.filter(i=>i.s==='N/A').length],['Conformes / corrigidos',x.itens.filter(i=>['OK','Ajustado'].includes(i.s)).length],['Pendências ativas',count(x)]])}
  <h3>Detalhamento da inspeção</h3>
- ${tabela(['Item de verificação','Avaliação','Diagnóstico e manutenção'],x.itens.map((i,j)=>`${x.itens[j-1]?.g!==i.g?'<tr><th colspan="3">'+E(i.g)+'</th></tr>':''}<tr><td>${E(i.n)}</td><td class="${action(i)?'pvred':i.s==='N/A'?'':'pvgreen'}">${E(i.s)}</td><td>${E([i.d,i.esp,i.crit,i.obs,i.os&&'OS '+i.os,i.resp,i.acao,i.fim&&dataBR(i.fim)].filter(Boolean).join(' · '))}${evidence(i)}</td></tr>`))}
+ ${tabela(['Item de verificação','Avaliação','Diagnóstico e manutenção'],x.itens.map((i,j)=>`${x.itens[j-1]?.g!==i.g?'<tr><th colspan="3">'+E(i.g)+'</th></tr>':''}<tr><td>${E(i.n)}</td><td class="${action(i)?'pvred':i.s==='N/A'?'':'pvgreen'}">${i.s==='Ajustado'?'Corrigido':E(i.s)}</td><td>${E([i.d,i.esp,i.crit,i.obs,i.os&&'OS '+i.os,i.resp,i.acao,i.fim&&dataBR(i.fim)].filter(Boolean).join(' · '))}${evidence(i)}</td></tr>`))}
  </div>`
 }
 return {attach,removePhoto,clearIssues,moveIssues,versions,setup,go,offline,reset,find,start,resume,discard,answer,view,render,repair,cancel,refresh:()=>page==='ibm'&&document.querySelector('.ag')?IBM.go('programacao'):page==='mr'?atualizar():go(page==='nova'?'painel':page,true)}
